@@ -67,7 +67,11 @@
     "PowersuitsLuxCapacitorMixin",
     "PowersuitsSpinningBladeMixin",
     "PowersuitsAutoFeederMixin",
-    "PowersuitsMobRepulsorMixin"
+    "PowersuitsMobRepulsorMixin",
+    "NuminaInstallRecipeMixin",
+    "NuminaModeChangeMixin",
+    "NuminaChargingBaseMixin",
+    "NuminaEnchantmentModuleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

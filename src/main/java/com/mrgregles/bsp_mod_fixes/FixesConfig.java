@@ -40,7 +40,12 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue PS_SHOCK_ABSORBER_ZERO_SLIDER_IS_FULL;
     public static final ForgeConfigSpec.BooleanValue PS_PROTECT_EXTRA_BLOCKS;
     public static final ForgeConfigSpec.BooleanValue PS_AUTO_FEEDER_ON_DEMAND;
+    public static final ForgeConfigSpec.BooleanValue PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD;
     public static final ForgeConfigSpec.BooleanValue PS_REPULSOR_SKIPS_OWN_BLOCK;
+    public static final ForgeConfigSpec.BooleanValue PS_INSTALL_RECIPE_NEEDS_ROOM;
+    public static final ForgeConfigSpec.BooleanValue PS_MODE_CHANGE_NEEDS_MODE_ITEM;
+    public static final ForgeConfigSpec.BooleanValue PS_CHARGING_BASE_DROPS_BATTERY;
+    public static final ForgeConfigSpec.BooleanValue PS_ENCHANTMENT_NEEDS_MODULE_AND_ENERGY;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -294,17 +299,54 @@ public final class FixesConfig {
                 "Powersuits' Auto Feeder has two modes and its config has no setting for the choice, so it always ran the old one:",
                 "every edible item in the inventory is swallowed at once into the module's store, hungry or not, golden apples and",
                 "stews included, at half their value on a fresh module. true runs its other mode: it eats one item at a time, and",
-                "only while the player is short of more food than the store holds. false is the old mode. Either way a food's",
-                "effects are not applied and its bowl or bottle is not given back, and a hungry player's food with no nutrition",
-                "value (some mods' drinks) is eaten by the stack, since it never fills the store: keep special food out of the",
-                "inventory or switch the module off.")
+                "only while the player is short of more food than the store holds. false is the old mode. Which food it takes",
+                "at all is autoFeederSkipsSpecialFood, below.")
                 .define("autoFeederOnDemand", true);
+        PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD = b.comment(
+                "The Auto Feeder takes any edible item, turns its food value into its store and discards the rest of what the",
+                "item is: a golden apple's effects, a stew's bowl, a honey bottle's bottle. true has it leave alone every food",
+                "whose eating does more than feed, or that it cannot feed from: a food with effects (golden apples, rotten flesh,",
+                "suspicious stew), a food that can be eaten on a full stomach, a food that leaves a container behind (bowl foods,",
+                "anything with a crafting remainder), and a food with no nutrition value. Plain food is eaten as before. In both",
+                "of the module's modes. false lets it take every edible item, as Powersuits has it.")
+                .define("autoFeederSkipsSpecialFood", true);
         PS_REPULSOR_SKIPS_OWN_BLOCK = b.comment(
                 "Powersuits' Mob Repulsor pushes each mob away from the wearer by dividing by the distance between their blocks; for",
                 "a mob standing in the wearer's own block that is zero divided by zero, the mob's motion becomes NaN, Minecraft",
                 "saves it, and the mob is frozen for good. true leaves a mob in the wearer's own block alone; false keeps",
                 "Powersuits' behaviour. Mobs frozen before this fix stay frozen.")
                 .define("repulsorSkipsOwnBlock", true);
+        PS_INSTALL_RECIPE_NEEDS_ROOM = b.comment(
+                "Numina lets a module be installed by crafting it together with a suit piece or Power Fist. When the piece has no",
+                "free slot for that module (its battery slot or its armor slot is taken), the recipe still matched, gave the",
+                "piece back unchanged and consumed the module. true has the recipe match only when every module on the grid",
+                "fits the piece, so nothing is crafted and nothing is lost; false leaves Numina's behaviour as it is.",
+                "Read on both sides.")
+                .define("installRecipeNeedsRoom", true);
+        PS_MODE_CHANGE_NEEDS_MODE_ITEM = b.comment(
+                "Numina's mode-change packet (the Power Fist's mode wheel) is acted on for whatever the sender holds: with any",
+                "other item in hand, the server empties the hand and the item is gone. true has a mode change do nothing unless",
+                "the held item is a Power Fist or an item that stores one while standing in for its module; false leaves",
+                "Numina's behaviour.",
+                "Read on both sides.")
+                .define("modeChangeNeedsModeItem", true);
+        PS_CHARGING_BASE_DROPS_BATTERY = b.comment(
+                "Numina's Charging Base keeps the battery put into it only inside the block's own item, which drops only when the",
+                "base is mined with a pickaxe: broken by hand the base and its battery are gone, and a creeper's blast usually",
+                "destroys both. true drops the battery beside the base whenever the base is removed, and the base's own item,",
+                "when it drops, carries none (so nothing is doubled). false leaves Numina's behaviour as it is. A base replaced",
+                "by a command (/setblock, /fill, /clone) drops its battery too.")
+                .define("chargingBaseDropsBattery", true);
+        PS_ENCHANTMENT_NEEDS_MODULE_AND_ENERGY = b.comment(
+                "Powersuits' Fortune, Silk Touch and Aqua Affinity modules put their enchantment on the Power Fist each tick they",
+                "are on and take it off only in a tick in which they are installed and switched off: with an empty battery the",
+                "enchantment stayed, and after the module was salvaged it stayed for good, free. true takes the enchantment off",
+                "when the suit has not the energy for the module's price, when the module is switched off, and off a held fist",
+                "that carries a module's enchantment but no longer the module. The price per tick stays as Powersuits' config",
+                "has it. false leaves Powersuits' behaviour as it is. The checks run while a player holds the fist: one put away",
+                "keeps what it carries until it is next held. A fist that kept an enchantment from a module salvaged before",
+                "this fix keeps it.")
+                .define("enchantmentNeedsModuleAndEnergy", true);
         b.pop();
         SPEC = b.build();
     }

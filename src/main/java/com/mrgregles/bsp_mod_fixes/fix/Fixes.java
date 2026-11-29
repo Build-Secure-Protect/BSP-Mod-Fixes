@@ -35,6 +35,10 @@ import com.mrgregles.bsp_mod_fixes.fix.mffs.MffsGate;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.SelectionThread;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.SpongeSampling;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.AutoFeederMode;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ChargingBaseDrops;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.EnchantmentKeeper;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.InstallRecipeRoom;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ModeChangeGuard;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.InstallScreenGuard;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ProtectedBlocks;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.RailgunCooldown;
@@ -136,7 +140,11 @@ public final class Fixes {
             Map.entry("PowersuitsLuxCapacitorMixin", new Fix(ProtectedBlocks.ID, ProtectedBlocks.WHAT, ProtectedBlocks.TARGET)),
             Map.entry("PowersuitsSpinningBladeMixin", new Fix(ProtectedBlocks.ID, ProtectedBlocks.WHAT, ProtectedBlocks.TARGET)),
             Map.entry("PowersuitsAutoFeederMixin", new Fix(AutoFeederMode.ID, AutoFeederMode.WHAT, AutoFeederMode.TARGET)),
-            Map.entry("PowersuitsMobRepulsorMixin", new Fix(RepulsorOwnBlock.ID, RepulsorOwnBlock.WHAT, RepulsorOwnBlock.TARGET)));
+            Map.entry("PowersuitsMobRepulsorMixin", new Fix(RepulsorOwnBlock.ID, RepulsorOwnBlock.WHAT, RepulsorOwnBlock.TARGET)),
+            Map.entry("NuminaInstallRecipeMixin", new Fix(InstallRecipeRoom.ID, InstallRecipeRoom.WHAT, InstallRecipeRoom.TARGET)),
+            Map.entry("NuminaModeChangeMixin", new Fix(ModeChangeGuard.ID, ModeChangeGuard.WHAT, ModeChangeGuard.TARGET)),
+            Map.entry("NuminaChargingBaseMixin", new Fix(ChargingBaseDrops.ID, ChargingBaseDrops.WHAT, ChargingBaseDrops.TARGET)),
+            Map.entry("NuminaEnchantmentModuleMixin", new Fix(EnchantmentKeeper.ID, EnchantmentKeeper.WHAT, EnchantmentKeeper.TARGET)));
 
     private static final List<Fix> ACTIVE = Collections.synchronizedList(new ArrayList<>());
     /** Fixes the mixin plugin skipped, by id, with the reason (the EMI fixes without EMI at the pinned version; client-only fixes on a dedicated server). */
@@ -151,6 +159,7 @@ public final class Fixes {
         MinecraftForge.EVENT_BUS.addListener(ShockAbsorber::onFall); // F-7, whose mixin cancels Powersuits' handler
         MinecraftForge.EVENT_BUS.addListener(EnergyShield::onHurt);  // F-8 (c)
         MinecraftForge.EVENT_BUS.addListener(FlyingSpeedKeeper::onPlayerTick); // F-24, the guard (the mixins do the rest)
+        MinecraftForge.EVENT_BUS.addListener(EnchantmentKeeper::onPlayerTick); // F-60, a held fist's marked enchantments need their module
         // F-29, only beside the Compact Machines build it was written for, and only when its mixins were not skipped (the plugin
         // has decided by now): without them Compact Machines forces rooms itself, and clearing its flags at start would undo that
         if (CmGate.installedVersion().map(CmGate.VERSION::equals).orElse(false) && !SKIPPED.containsKey(RoomHolds.ID)) {

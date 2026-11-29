@@ -582,10 +582,21 @@ public class ModuleCheckGameTests {
     @GameTest(template = ModFixesGameTests.EMPTY)
     public void the_auto_feeder_eats_on_demand(GameTestHelper h) {
         h.assertTrue(!AutoFeederMode.oldMode(true) && AutoFeederMode.oldMode(false), "the rule: on demand unless switched back");
+        h.assertTrue(AutoFeederMode.special(true, false, false, 4) && AutoFeederMode.special(false, true, false, 4) && AutoFeederMode.special(false, false, true, 4)
+                && AutoFeederMode.special(false, false, false, 0), "special: effects, always edible, a container left, or no nutrition");
+        h.assertFalse(AutoFeederMode.special(false, false, false, 5), "plain food is not special");
+        h.assertTrue(AutoFeederMode.special(new ItemStack(Items.GOLDEN_APPLE)) && AutoFeederMode.special(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE))
+                && AutoFeederMode.special(new ItemStack(Items.ROTTEN_FLESH)) && AutoFeederMode.special(new ItemStack(Items.MUSHROOM_STEW))
+                && AutoFeederMode.special(new ItemStack(Items.HONEY_BOTTLE)) && AutoFeederMode.special(new ItemStack(Items.SUSPICIOUS_STEW))
+                && AutoFeederMode.special(new ItemStack(Items.CHORUS_FRUIT)), "golden apples, rotten flesh, stews, honey and chorus fruit are special");
+        h.assertFalse(AutoFeederMode.special(new ItemStack(Items.BREAD)) || AutoFeederMode.special(new ItemStack(Items.COOKED_BEEF)) || AutoFeederMode.special(new ItemStack(Items.APPLE)),
+                "bread, steak and apples are plain");
         boolean fixOn = fixOn(h, AutoFeederMode.ID);
         boolean saved = FixesConfig.PS_AUTO_FEEDER_ON_DEMAND.get();
+        boolean savedSpecial = FixesConfig.PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD.get();
         try {
             FixesConfig.PS_AUTO_FEEDER_ON_DEMAND.set(true);
+            FixesConfig.PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD.set(true);
             ServerPlayer player = Suits.wearing(h, EquipmentSlot.HEAD, Suits.HELMET, Suits.BATTERY, AUTO_FEEDER);
             Suits.modular(player, EquipmentSlot.HEAD).toggleModule(AUTO_FEEDER, true);
             Suits.charge(player, 500_000);
@@ -602,15 +613,39 @@ public class ModuleCheckGameTests {
                 h.assertTrue(bread < 10 && bread >= 7 && count(player, Items.ENCHANTED_GOLDEN_APPLE) == 1, "six points short: a few loaves are eaten (2.5 points each at 50 %), "
                         + "the rest and the apple stay: bread " + bread + ", apple " + count(player, Items.ENCHANTED_GOLDEN_APPLE));
                 h.assertTrue(player.getFoodData().getFoodLevel() > 14, "and the player is fed from the store: food " + player.getFoodData().getFoodLevel());
+                // a hungry player with special food first in the inventory and bread after it: only the bread goes
+                ServerPlayer picky = Suits.wearing(h, EquipmentSlot.HEAD, Suits.HELMET, Suits.BATTERY, AUTO_FEEDER);
+                Suits.modular(picky, EquipmentSlot.HEAD).toggleModule(AUTO_FEEDER, true);
+                Suits.charge(picky, 500_000);
+                picky.getInventory().setItem(0, new ItemStack(Items.GOLDEN_APPLE, 3));
+                picky.getInventory().setItem(1, new ItemStack(Items.MUSHROOM_STEW, 1));
+                picky.getInventory().setItem(2, new ItemStack(Items.HONEY_BOTTLE, 2));
+                picky.getInventory().setItem(3, new ItemStack(Items.ROTTEN_FLESH, 5));
+                picky.getInventory().setItem(4, new ItemStack(Items.BREAD, 10));
+                picky.getFoodData().setFoodLevel(6);
+                MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, picky));
+                h.assertTrue(count(picky, Items.GOLDEN_APPLE) == 3 && count(picky, Items.MUSHROOM_STEW) == 1 && count(picky, Items.HONEY_BOTTLE) == 2
+                        && count(picky, Items.ROTTEN_FLESH) == 5 && count(picky, Items.BREAD) < 10, "the special food stays and bread is eaten: apples "
+                        + count(picky, Items.GOLDEN_APPLE) + ", stew " + count(picky, Items.MUSHROOM_STEW) + ", honey " + count(picky, Items.HONEY_BOTTLE)
+                        + ", flesh " + count(picky, Items.ROTTEN_FLESH) + ", bread " + count(picky, Items.BREAD));
+                FixesConfig.PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD.set(false);
+                picky.getFoodData().setFoodLevel(0);
+                picky.getInventory().setItem(4, ItemStack.EMPTY);
+                MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, picky));
+                h.assertTrue(count(picky, Items.GOLDEN_APPLE) < 3, "with autoFeederSkipsSpecialFood off a hungry player's golden apples are taken: " + count(picky, Items.GOLDEN_APPLE));
+                FixesConfig.PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD.set(true);
+
                 FixesConfig.PS_AUTO_FEEDER_ON_DEMAND.set(false);
                 MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, player));
-                h.assertTrue(count(player, Items.BREAD) == 0 && count(player, Items.ENCHANTED_GOLDEN_APPLE) == 0, "with the switch off the old mode swallows everything");
+                h.assertTrue(count(player, Items.BREAD) == 0 && count(player, Items.ENCHANTED_GOLDEN_APPLE) == 1, "with on-demand off the old mode swallows the plain food and still leaves the apple: bread "
+                        + count(player, Items.BREAD) + ", apple " + count(player, Items.ENCHANTED_GOLDEN_APPLE));
             } else {
                 h.assertTrue(count(player, Items.BREAD) == 0 && count(player, Items.ENCHANTED_GOLDEN_APPLE) == 0, "as shipped a full player's food is swallowed at once: bread "
                         + count(player, Items.BREAD) + ", apple " + count(player, Items.ENCHANTED_GOLDEN_APPLE));
             }
         } finally {
             FixesConfig.PS_AUTO_FEEDER_ON_DEMAND.set(saved);
+            FixesConfig.PS_AUTO_FEEDER_SKIPS_SPECIAL_FOOD.set(savedSpecial);
         }
         h.succeed();
     }

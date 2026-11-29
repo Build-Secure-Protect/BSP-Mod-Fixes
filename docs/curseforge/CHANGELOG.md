@@ -1,3 +1,21 @@
+# BSP-Mod Fixes 0.22.0
+
+Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
+
+## Added
+
+**Crafting a module into a full suit piece no longer eats the module.** Numina lets you install a module by crafting it together with a suit piece. If the piece had no free slot for it, you got the piece back unchanged and the module was gone. The recipe now only works when every module on the grid fits. `installRecipeNeedsRoom` under `[powersuits]` in `bsp_mod_fixes-server.toml`.
+
+**A mode key can no longer delete what you are holding.** A mode-change request that reached the server while you held something other than a Power Fist (a late key press after scrolling the hotbar is enough) emptied your hand. It is now ignored unless the held item is a fist, or a tool that stores one while standing in for its module. `modeChangeNeedsModeItem` under `[powersuits]`.
+
+**A Charging Base gives its battery back.** Broken by hand, the base dropped nothing and the battery inside was lost. The battery now drops beside the base however the base is removed, and the base's own item carries none, so nothing is doubled. `chargingBaseDropsBattery` under `[powersuits]`.
+
+**Fortune, Silk Touch and Aqua Affinity stop when they should.** The enchantment stayed on the fist with an empty battery, and stayed for good, for free, once the module was salvaged. It now goes when the suit runs out of energy, when the module is switched off, and when the module leaves the fist. The price per tick is unchanged. A fist put away is checked when you next hold it. `enchantmentNeedsModuleAndEnergy` under `[powersuits]`.
+
+## Changed
+
+**The Auto Feeder leaves special food alone.** It takes a food for its value only, so a golden apple's effects, a stew's bowl and a honey bottle's bottle were simply lost. It now skips any food with effects, any food you can eat on a full stomach, any food that leaves a bowl or bottle, and any food with no nutrition value. Bread, steak and the like are eaten as before. `autoFeederSkipsSpecialFood` under `[powersuits]`.
+
 # BSP-Mod Fixes 0.21.0
 
 Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
