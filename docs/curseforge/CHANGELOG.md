@@ -1,3 +1,21 @@
+# BSP-Mod Fixes 0.21.0
+
+Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
+
+## Added
+
+**A module duplication in the Install/Salvage screen is closed.** The screen tied its module slots to the item you were editing when it opened and locked only that item's slot. Pressing the item's own hotbar number over another slot moved it anyway; after picking it up and putting it down, the screen was still editing the old object, so salvaging handed out a module the item kept. Any module, charged batteries included. The screen now ignores that swap, and stops working (it closes) if the item leaves its slot some other way; the server log names the player when that happens. The object left behind hands out no module either, to this screen or to any other mod's packet that reaches for its slots. `guardInstallScreen` under `[powersuits]` in `bsp_mod_fixes-server.toml`.
+
+**Claims and protected regions hold against the suit's mining tools.** The Vein Miner, the Selective Miner and the Tunnel Bore broke the block you mined the normal way and removed every further block directly, with no break event, so a claim or region protection never saw them. The Blade Launcher's blade cut leaves the same way, and the Lux Capacitor placed its light block up to forty blocks away with no place event. Each of those blocks now passes the same check as a block you break or place by hand, and a refused block is skipped. A light shot into a protected place changes nothing there, the plants it would have replaced included. `protectExtraBlocks` under `[powersuits]`.
+
+**The Auto Feeder eats when you are hungry.** It used to swallow every edible item in your inventory the moment you had it, hungry or not, golden apples and stews included, because Powersuits' config has no setting for the module's other mode. It now eats one item at a time and only while you are short of more food than its store holds. It still does not apply a food's effects or give a bowl back, so keep special food out of the inventory or switch the module off. `autoFeederOnDemand` under `[powersuits]`.
+
+**The Mob Repulsor no longer freezes mobs.** A mob standing in the wearer's own block got an impossible motion that Minecraft saved, and never moved again. Such a mob is now left alone; everything else is pushed as before. Mobs frozen earlier stay frozen. `repulsorSkipsOwnBlock` under `[powersuits]`.
+
+## Changed
+
+**A freshly installed Shock Absorber works.** Its one slider starts at zero, and at zero the module took nothing off a fall and cost nothing, switched on or off, until you found the Module Tweak screen and raised it. A slider at zero now counts as full: the whole fall, as far as the battery pays, for 100 FE a block. Any other slider position works as before, and switching the module off is how to take fall damage on purpose. `shockAbsorberZeroSliderIsFull` under `[powersuits]`.
+
 # BSP-Mod Fixes 0.20.0
 
 Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).

@@ -36,6 +36,11 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue IF_REPAIR_FURNACE_LIST;
     public static final ForgeConfigSpec.IntValue IF_MAX_FURNACES_PER_PLAYER;
     public static final ForgeConfigSpec.BooleanValue VOLTAIC_CURIO_RADIATION_SHIELDING;
+    public static final ForgeConfigSpec.BooleanValue PS_GUARD_INSTALL_SCREEN;
+    public static final ForgeConfigSpec.BooleanValue PS_SHOCK_ABSORBER_ZERO_SLIDER_IS_FULL;
+    public static final ForgeConfigSpec.BooleanValue PS_PROTECT_EXTRA_BLOCKS;
+    public static final ForgeConfigSpec.BooleanValue PS_AUTO_FEEDER_ON_DEMAND;
+    public static final ForgeConfigSpec.BooleanValue PS_REPULSOR_SKIPS_OWN_BLOCK;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -254,6 +259,52 @@ public final class FixesConfig {
                 "still lists it (F-50). false leaves Integrated Dynamics' behaviour as it is. Only read while exactly Integrated",
                 "Dynamics 1.31.5 is loaded with Cyclops Core and Common Capabilities; otherwise the fixes are skipped whatever this says.")
                 .define("skipDanglingParts", true);
+        b.pop();
+        b.push("powersuits");
+        PS_GUARD_INSTALL_SCREEN = b.comment(
+                "Modular Powersuits' Install/Salvage screen ties its module slots to the item being edited when it opens and locks",
+                "only that item's own slot: a number-key swap aimed from another slot (or the off-hand key) moves the item anyway,",
+                "and once it has been picked up and put down the inventory holds a copy while the screen still edits the old one. A",
+                "salvage then hands out a module the item keeps (any module, a charged battery included); an install loses one.",
+                "true refuses the click that would move the item being edited, the screen stops working (its clicks are refused",
+                "and it closes) once that item is no longer in its slot, with one log line naming the player, and the object such",
+                "a move leaves behind shows and gives no module to anything that asks (other mods' packets work on an open",
+                "screen's slots too); false leaves Powersuits' behaviour as it is. Read on both sides (Forge sends this file to",
+                "each client at login).")
+                .define("guardInstallScreen", true);
+        PS_SHOCK_ABSORBER_ZERO_SLIDER_IS_FULL = b.comment(
+                "The Shock Absorber's one slider, Power, starts at zero, and both its share of a fall and its price hang on it, so",
+                "a freshly installed absorber took nothing off a fall and cost nothing, switched on or off. true counts a slider at",
+                "zero as full: the whole fall, as far as the battery pays, at the full price (100 FE a block with the stock",
+                "config); any other position works as before (0.5 takes half the fall at half the price per block). false keeps",
+                "zero as zero. Switching the module off is how to take fall damage on purpose. The Module Tweak screen still",
+                "shows the module's own figures, which are zero at slider zero; and with base values set above zero in",
+                "powersuits-server.toml, slider zero gives the base plus the full slider, not the base alone.")
+                .define("shockAbsorberZeroSliderIsFull", true);
+        PS_PROTECT_EXTRA_BLOCKS = b.comment(
+                "Powersuits' Vein Miner, Selective Miner and Tunnel Bore break the block the player mines the normal way and remove",
+                "every further block directly, with no break event: a claim or region protection never sees them, an unbreakable",
+                "block in a pickaxe tag goes too. The Blade Launcher's blade breaks leaves the same way, and the Lux Capacitor",
+                "places its light block up to forty blocks away with no place event. true asks for each such block what Minecraft",
+                "and Forge ask for a block a player breaks or places (the world's own interaction rule, an unbreakable block is",
+                "left, the game mode's restriction, Forge's break or place event) and skips a block that is refused; a Lux",
+                "Capacitor or blade whose owner has left places and breaks nothing. false leaves Powersuits' behaviour as it is.")
+                .define("protectExtraBlocks", true);
+        PS_AUTO_FEEDER_ON_DEMAND = b.comment(
+                "Powersuits' Auto Feeder has two modes and its config has no setting for the choice, so it always ran the old one:",
+                "every edible item in the inventory is swallowed at once into the module's store, hungry or not, golden apples and",
+                "stews included, at half their value on a fresh module. true runs its other mode: it eats one item at a time, and",
+                "only while the player is short of more food than the store holds. false is the old mode. Either way a food's",
+                "effects are not applied and its bowl or bottle is not given back, and a hungry player's food with no nutrition",
+                "value (some mods' drinks) is eaten by the stack, since it never fills the store: keep special food out of the",
+                "inventory or switch the module off.")
+                .define("autoFeederOnDemand", true);
+        PS_REPULSOR_SKIPS_OWN_BLOCK = b.comment(
+                "Powersuits' Mob Repulsor pushes each mob away from the wearer by dividing by the distance between their blocks; for",
+                "a mob standing in the wearer's own block that is zero divided by zero, the mob's motion becomes NaN, Minecraft",
+                "saves it, and the mob is frozen for good. true leaves a mob in the wearer's own block alone; false keeps",
+                "Powersuits' behaviour. Mobs frozen before this fix stay frozen.")
+                .define("repulsorSkipsOwnBlock", true);
         b.pop();
         SPEC = b.build();
     }

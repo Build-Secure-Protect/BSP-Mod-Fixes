@@ -59,7 +59,15 @@
     "IdNetworkKillMixin",
     "IdPartRemovalMixin",
     "LevelChunkOffThreadMixin",
-    "DistanceManagerTicketMixin"
+    "DistanceManagerTicketMixin",
+    "PowersuitsInstallMenuMixin",
+    "NuminaModularItemMixin",
+    "PowersuitsVeinMinerMixin",
+    "PowersuitsTunnelBoreMixin",
+    "PowersuitsLuxCapacitorMixin",
+    "PowersuitsSpinningBladeMixin",
+    "PowersuitsAutoFeederMixin",
+    "PowersuitsMobRepulsorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -34,7 +34,11 @@ import com.mrgregles.bsp_mod_fixes.fix.mffs.LoadedField;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.MffsGate;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.SelectionThread;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.SpongeSampling;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.AutoFeederMode;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.InstallScreenGuard;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ProtectedBlocks;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.RailgunCooldown;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.RepulsorOwnBlock;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.RailgunShot;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.SilkTouchConfigKey;
 import com.mrgregles.bsp_mod_fixes.fix.jei.JeiStartGate;
@@ -124,7 +128,15 @@ public final class Fixes {
             Map.entry("IdNetworkKillMixin", new Fix(DanglingParts.ID, DanglingParts.WHAT, DanglingParts.TARGET)),
             Map.entry("IdPartRemovalMixin", new Fix(OrphanRemoval.ID, OrphanRemoval.WHAT, OrphanRemoval.TARGET)),
             Map.entry("LevelChunkOffThreadMixin", new Fix(OffThreadTracer.ID, OffThreadTracer.WHAT, OffThreadTracer.TARGET)),
-            Map.entry("DistanceManagerTicketMixin", new Fix(ChunkWatch.ID, ChunkWatch.WHAT, ChunkWatch.TARGET)));
+            Map.entry("DistanceManagerTicketMixin", new Fix(ChunkWatch.ID, ChunkWatch.WHAT, ChunkWatch.TARGET)),
+            Map.entry("PowersuitsInstallMenuMixin", new Fix(InstallScreenGuard.ID, InstallScreenGuard.WHAT, InstallScreenGuard.TARGET)),
+            Map.entry("NuminaModularItemMixin", new Fix(InstallScreenGuard.ID, InstallScreenGuard.WHAT, InstallScreenGuard.TARGET)),
+            Map.entry("PowersuitsVeinMinerMixin", new Fix(ProtectedBlocks.ID, ProtectedBlocks.WHAT, ProtectedBlocks.TARGET)),
+            Map.entry("PowersuitsTunnelBoreMixin", new Fix(ProtectedBlocks.ID, ProtectedBlocks.WHAT, ProtectedBlocks.TARGET)),
+            Map.entry("PowersuitsLuxCapacitorMixin", new Fix(ProtectedBlocks.ID, ProtectedBlocks.WHAT, ProtectedBlocks.TARGET)),
+            Map.entry("PowersuitsSpinningBladeMixin", new Fix(ProtectedBlocks.ID, ProtectedBlocks.WHAT, ProtectedBlocks.TARGET)),
+            Map.entry("PowersuitsAutoFeederMixin", new Fix(AutoFeederMode.ID, AutoFeederMode.WHAT, AutoFeederMode.TARGET)),
+            Map.entry("PowersuitsMobRepulsorMixin", new Fix(RepulsorOwnBlock.ID, RepulsorOwnBlock.WHAT, RepulsorOwnBlock.TARGET)));
 
     private static final List<Fix> ACTIVE = Collections.synchronizedList(new ArrayList<>());
     /** Fixes the mixin plugin skipped, by id, with the reason (the EMI fixes without EMI at the pinned version; client-only fixes on a dedicated server). */

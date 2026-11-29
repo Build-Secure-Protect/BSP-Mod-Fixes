@@ -32,7 +32,7 @@ Five targets, pinned to the versions the fixes were written against. The log lis
 
 **The Kinetic Generator** sampled your walking one tick in twenty, only if you happened to be on the ground at that tick, and its "not generating" branch fell through and paid while you flew. It pays its rate for every block you walk now, every tick, and nothing while airborne, flying, riding, or for a teleport.
 
-**The Shock Absorber** was all or nothing: if the battery could not pay for the whole fall, none of it was absorbed, which is why it "failed after jetpacking" (the jetpack had emptied the battery). The slider now sets the share of the fall absorbed, the battery pays per block, and a short battery absorbs the part it can pay for.
+**The Shock Absorber** was all or nothing: if the battery could not pay for the whole fall, none of it was absorbed, which is why it "failed after jetpacking" (the jetpack had emptied the battery). The slider now sets the share of the fall absorbed, the battery pays per block, and a short battery absorbs the part it can pay for. A slider left at zero counts as full, so a freshly installed absorber works without a visit to the Module Tweak screen.
 
 **The Energy Shield** added plain armor points and never spent a FE (its drain was dead code), and switched itself off for good whenever energy dipped under one hit's cost. It now absorbs part of each hit for energy, 4 % per shield point as vanilla armor does and 80 % at most, at 5,000 FE per point absorbed at slider 1. Damage that bypasses armor is untouched, plating still counts, knockback resistance stays, and the module stays on when the battery is low.
 
@@ -69,7 +69,7 @@ On a dedicated server, JEI showed no Metallurgic Infuser recipe for Infused Allo
 ## For server admins: installing
 
 1. Put the jar in `mods/` on every server and every client, next to Numina 2.3.13 and Modular Powersuits 2.3.13.
-2. Start each server once. The log says `BSP-Mod Fixes: 18 fixes in this build` and lists them (the client-only ones as skipped there). `bsp_mod_fixes-server.toml` appears in the world's `serverconfig` folder with one setting, `suitClearsFire`.
+2. Start each server once. The log says `BSP-Mod Fixes: 49 fixes in this build` and lists them (the client-only ones, and those for mods the server does not run, as skipped there). `bsp_mod_fixes-server.toml` appears in the world's `serverconfig` folder with the mod's settings.
 3. Re-tune Powersuits' own server config for the two fixes that change what its numbers mean (below).
 
 ![Server settings to re-tune](https://raw.githubusercontent.com/Build-Secure-Protect/BSP-Mod-Fixes/main/docs/curseforge/images/server-settings.png)
@@ -88,13 +88,15 @@ Apply them in every world's `serverconfig/powersuits-server.toml` and in `defaul
 
 ---
 
-## Two exploits closed
+## Exploits closed
 
 ![Two exploits closed](https://raw.githubusercontent.com/Build-Secure-Protect/BSP-Mod-Fixes/main/docs/curseforge/images/security.png)
 
 **The creative-install packet.** The Tinker Table's creative-install button sends a packet that puts a fully charged module into a worn item. Powersuits' server handler never checked the game mode, so any modified client could install any module, charged, for free, in survival. It is refused unless the sender is in creative mode, and the log names the player.
 
 **Slider values.** A module tweak packet carries a raw number that Numina stored unchecked; the modules multiply their properties by it, so a client could send 1000 for a thousand times the thrust or a negative energy use. Values are clamped to the slider's own 0..1 before they are stored (NaN and infinity become 0), and the log names the player. Honest clients never notice. Both log lines are throttled to one per player every ten seconds, so a hostile client cannot flood the log either.
+
+**A third, closed in 0.21.0: the Install/Salvage screen.** The screen kept editing the item it was opened for after that item had been moved with its own hotbar number key, so a salvage handed out a module the item kept, charged batteries included. The screen now ignores that swap and stops working once its item has left its slot, and the object such a move leaves behind hands out no module to anything that asks.
 
 ---
 
