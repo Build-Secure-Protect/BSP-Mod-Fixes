@@ -46,6 +46,8 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue PS_MODE_CHANGE_NEEDS_MODE_ITEM;
     public static final ForgeConfigSpec.BooleanValue PS_CHARGING_BASE_DROPS_BATTERY;
     public static final ForgeConfigSpec.BooleanValue PS_ENCHANTMENT_NEEDS_MODULE_AND_ENERGY;
+    public static final ForgeConfigSpec.BooleanValue PS_INVISIBILITY_NEEDS_POWER;
+    public static final ForgeConfigSpec.BooleanValue PS_DEBUG_MODULE_SILENT;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -347,6 +349,18 @@ public final class FixesConfig {
                 "keeps what it carries until it is next held. A fist that kept an enchantment from a module salvaged before",
                 "this fix keeps it.")
                 .define("enchantmentNeedsModuleAndEnergy", true);
+        PS_INVISIBILITY_NEEDS_POWER = b.comment(
+                "Powersuits' Invisibility module gives its wearer the invisibility effect while the suit has energy, but other",
+                "players' clients hid the wearer completely (armor, held item, name tag) whenever the module was switched on,",
+                "also with an empty battery; and the module charged a fixed 50 FE each time, never its configured",
+                "invisibilityEnergy. true hides the wearer that way only while the wearer is really invisible, and charges the",
+                "configured price (100 FE with the stock config, about every 14 seconds). false leaves Powersuits' behaviour.",
+                "Read on both sides (Forge sends this file to each client at login).")
+                .define("invisibilityNeedsPower", true);
+        PS_DEBUG_MODULE_SILENT = b.comment(
+                "Powersuits ships a Debug Module with no recipe (creative mode or a command gives it) whose right click prints",
+                "the player's whole inventory to the console, a line a slot. true has the click do nothing; false leaves it.")
+                .define("debugModuleSilent", true);
         b.pop();
         SPEC = b.build();
     }

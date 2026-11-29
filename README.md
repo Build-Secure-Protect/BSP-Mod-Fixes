@@ -84,6 +84,10 @@ What each fix does is in `CHANGELOG.md`; the server settings that go with it are
 | F-58 | Numina | A mode-change request does nothing unless the held item is a Power Fist or an item that stores one while standing in for its module; Numina emptied the hand of anything else. `modeChangeNeedsModeItem` under `[powersuits]`. |
 | F-59 | Numina | A Charging Base drops the battery inside it whenever it is removed, and its own item carries none. Numina kept the battery only inside the block's item, which drops only for a pickaxe: broken by hand, base and battery were gone. `chargingBaseDropsBattery` under `[powersuits]`. |
 | F-60 | Numina, Powersuits | A Fortune, Silk Touch or Aqua Affinity module's enchantment is taken off the held Power Fist when the suit has not the energy for it, when the module is switched off and when the module has left the fist. It stayed on with an empty battery, and for good once the module was salvaged. A fist put away keeps what it carries until it is next held. `enchantmentNeedsModuleAndEnergy` under `[powersuits]`. |
+| F-61 | Numina | Each Power Fist keeps its own active mode. Numina kept one for every fist on the server, so one player's mode change, or a fist being loaded, changed what another player's right click did. |
+| F-62 | Numina | A newly installed module starts switched on or off by its own default. Numina used the default of whichever module had been built last, so a new Shock Absorber could start off and a new Silk Touch on. |
+| F-63 | Powersuits | The Invisibility module hides its wearer from other players only while the wearer is really invisible, which needs energy, and charges its configured price (it hid the wearer whenever switched on, also with an empty battery, and charged a fixed 50 FE). `invisibilityNeedsPower` under `[powersuits]`. |
+| F-64 | Powersuits | The Debug Module's right click does nothing (it printed the player's whole inventory to the console). `debugModuleSilent` under `[powersuits]`. |
 
 ## Requirements
 

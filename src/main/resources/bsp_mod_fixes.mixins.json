@@ -71,7 +71,13 @@
     "NuminaInstallRecipeMixin",
     "NuminaModeChangeMixin",
     "NuminaChargingBaseMixin",
-    "NuminaEnchantmentModuleMixin"
+    "NuminaEnchantmentModuleMixin",
+    "NuminaFistModeMixin",
+    "NuminaModuleDefaultMixin",
+    "PowersuitsInvisibilityMixin",
+    "PowersuitsInvisibleRenderMixin",
+    "PowersuitsDebugModuleMixin",
+    "PowersuitsDebugClickMixin"
   ],
   "injectors": {
     "defaultRequire": 1

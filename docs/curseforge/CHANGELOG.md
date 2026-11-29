@@ -1,3 +1,17 @@
+# BSP-Mod Fixes 0.23.0
+
+Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
+
+## Added
+
+**Your Power Fist keeps its own mode.** Numina remembered one active mode for every fist on the server, so on a server with two players one choosing the Blink Drive could make the other's fist, set to the Rail Gun, answer as the Blink Drive on the next right click. Each fist now has its own. A fist that picked up someone else's mode before this update keeps it until you choose a mode again. No setting.
+
+**A new module starts switched on or off as its own kind should.** Numina remembered one "starts switched on" answer for all modules, so a freshly installed module took the answer of whichever module the game had built last: a Shock Absorber could start switched off, a Silk Touch switched on and draining. Each module now uses its own. A module that already started in the wrong state keeps it until you toggle it. No setting.
+
+**Invisibility needs power and costs its configured price.** Other players saw nothing of you (no armor, no held item, no name tag) whenever the module was switched on, also with an empty battery, and the module charged a fixed 50 FE whatever Powersuits' config said. You are now hidden that way only while you really are invisible, and the module charges its configured price (100 FE with the stock config). `invisibilityNeedsPower` under `[powersuits]` in `bsp_mod_fixes-server.toml`.
+
+**The Debug Module no longer prints to the console.** Powersuits ships a Debug Module with no recipe; its right click printed the player's whole inventory to the console. The click now does nothing. `debugModuleSilent` under `[powersuits]`.
+
 # BSP-Mod Fixes 0.22.0
 
 Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).

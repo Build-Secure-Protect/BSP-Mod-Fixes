@@ -1003,3 +1003,46 @@ One independent pass over the uncommitted tree, a check build, both GameTest log
 After the fixes: `./gradlew runGameTestServer` **94/94** plain and **94/94** with the twelve mixins skipped.
 
 Committed as 0.22.0 on the owner's word: `mod_version` set, the changelog entry moved under `[0.22.0]`, `./gradlew build` clean, `bsp-mod-fixes-0.22.0.jar` without test classes, and one more plain GameTest run of the versioned tree (94/94, module 0.22.0).
+
+## 2026-11-29: MF-53 and MF-54, the state fixes from the module check: F-61, F-62, F-63, F-64 (D209-D213)
+
+Measured first (MF-53, a temporary probe, removed again; source and output in the vault, "probe 3"): two players' fists, each with a Rail Gun and a Blink Drive: A set to the Rail Gun, B to the Blink Drive, and A's fist answered the Blink Drive; after A's fist was rebuilt by an energy query, B's answered the Rail Gun. A Shock Absorber built before a Mob Repulsor and read after it started with `Active:0b`; a Silk Touch built before a Shock Absorber started with `Active:1b`.
+
+F-61 (`fix/powersuits/FistOwnMode`, `mixin/NuminaFistModeMixin`): a `@Unique` field per `ModeChangingModularItem`, starting at -1; two `@Redirect`s of the static `activeMode`'s accesses in `getActiveMode`, `setActiveMode` and `deserializeNBT` (GETSTATIC: `require = 2, allow = 2`; PUTSTATIC: `require = 3, allow = 3`); and a `@Redirect` (`allow = 1`) of the `getActiveMode()` call in `serializeNBT()CompoundTag` to the field as it stands. The last was found by the build: with a mode per fist, 0.21.0's Install/Salvage test and 0.22.0's Fortune test failed, because a fist with no mode chosen rebuilt itself from stale NBT at every save (`getActiveMode` at -1 calls `getValidModes`) and lost the module just installed; as shipped the shared field is -1 only until any fist on the server has a mode.
+
+F-62 (`fix/powersuits/ModuleOwnDefault`, `mixin/NuminaModuleDefaultMixin`): `@Inject` at the RETURN of `ToggleableModule.<init>(ItemStack, ModuleCategory, ModuleTarget, Callable, boolean)` remembers the boolean; `@Redirect` of the two GETSTATIC reads of `defBool` in `loadCapValues` (`require = 2, allow = 2`).
+
+F-63 (`fix/powersuits/InvisibilityPower`; `mixin/PowersuitsInvisibilityMixin`, `mixin/PowersuitsInvisibleRenderMixin`): `@ModifyConstant` of the two `50.0d` in the ticker's `onPlayerTickActive` (`require = 2, allow = 2`) to the module's `invisibilityEnergy`; on the client a `@Redirect` (`allow = 1`) of the one `RenderPlayerEvent.Pre.setCanceled` in `RenderEventHandler.onPreRenderPlayer`: the cancel stands only while `event.getEntity().isInvisible()`. The render mixin goes through `ClientGate` and has its own line in the report ("F-63 (render)").
+
+F-64 (`fix/powersuits/DebugModuleSilence`; `mixin/PowersuitsDebugModuleMixin`, `mixin/PowersuitsDebugClickMixin`): `@Inject` at the HEAD of `DebugModule.use(Level, Player, InteractionHand)` (`m_7203_` in the refmap) and of `DebugModule$CapProvider$RightClickie.use(ItemStack, Level, Player, InteractionHand)`, each answering "pass", as do the module's `useOn` and `onItemUseFirst` (added by the audit below).
+
+Headless: 4 new GameTests (98 in all), `ModuleStateGameTests`:
+- `each_fist_keeps_its_own_active_mode`: the measurement above as a test: A stays on the Rail Gun after B's change, B on the Blink Drive after A's rebuild. As shipped: each answers the other's mode.
+- `a_new_module_starts_in_its_own_state`: the Shock Absorber starts on and the Silk Touch off, whatever was built between. As shipped: the reverse.
+- `invisibility_costs_its_configured_price_and_hides_only_the_invisible`: the hiding rule (pure); a powered tick gives the effect and drains the configured price (not 50); the switch off: 50. As shipped: 50.
+- `the_debug_modules_click_does_nothing`: both clicks answer "pass" and are counted; the switch off: not silenced. As shipped: not silenced.
+
+Runs: `./gradlew runGameTestServer` **98/98** plain and **98/98** with the seventeen Powersuits and Numina server-side mixins of 0.21.0, 0.22.0 and this build skipped (eighteen "switched off" lines; 58 entries in the report, "F-63 (render)" among them, skipped on the test server as client-side). A check build under a temporary version name (deleted again): clean; the refmap carries `DebugModule.use` → `m_7203_`; the fist's five members and the Debug Module's `m_7203_` are present in the production jars.
+
+Untested: the render rule on a real client (a headless server has no renderer; the rule is a pure function and the mixin is skipped there); two real players on a server; a fist whose mode was never chosen in real play (the tests' fists install and save through the same path).
+
+Known and left: a module that already carries a wrong `Active` state from before F-62 keeps it until toggled; the armor stand menu is still not measured.
+
+In game, the owner's checks (none run yet):
+- [ ] Two players with Power Fists on one server: each fist stays on the mode its owner chose while the other changes modes.
+- [ ] Install a fresh Shock Absorber and a fresh Silk Touch: the first starts on, the second off.
+- [ ] Invisibility on with energy: other players do not see you. With an empty battery: they do. The energy readout drops by the configured price about every 14 seconds.
+- [ ] A Debug Module (creative) right-clicked: nothing in the server console.
+- [ ] Installing modules into a new Power Fist at the Tinker Table: every module stays installed.
+
+## 2026-11-29: audit of F-61, F-62, F-63 and F-64 before their commit
+
+One independent pass over the uncommitted tree, a check build, both GameTest logs and the mapped and production jars. Each finding was checked before anything was changed.
+
+**Must-fix, taken**: F-64 left two of the Debug Module's prints reachable: on a block click the fist routes to the module's `useOn` and `onItemUseFirst`, which print a line each. Both now answer "pass" at their head as well, and the test calls all four.
+
+**Should-fix, taken**: F-61's notes no longer say each fist saved its own mode (as shipped a save wrote the shared one; a fist may carry another's until its owner next chooses); the fist test now also asserts A's mode after A's own rebuild, a copy's mode, and that a fist with no mode keeps every module installed into it and writes no mode; F-63's test asserts the price as the threshold too (60 FE: no effect, no drain), the render mixin never un-cancels another handler's cancel, and a potion's invisibility with the module on is written down; the third read of the shared default (`isModuleOnline`'s fallback) is redirected with the other two; wording in CHANGELOG and CONFIG.
+
+**Noted, not changed**: a fist with no right-click module re-reads its NBT at every `getActiveMode()`, as it did before; the javadocs of `ClientGate` and `MixinFixPlugin` name the client-side mixins only in general.
+
+After the fixes: `./gradlew runGameTestServer` **98/98** plain and **98/98** with the seventeen server-side mixins skipped.
