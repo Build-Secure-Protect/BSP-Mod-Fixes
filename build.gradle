@@ -215,6 +215,13 @@ dependencies {
         runtimeOnly fg.deobf("curse.maven:${tconstruct_curse}")
         runtimeOnly fg.deobf("curse.maven:${mantle_curse}")
     }
+    // ./gradlew runGameTestServer -PwithPacketMods (or any run): Inventory Sorter (the pack's exact file) and EMI by itself load,
+    // so the F-65 tests of gametest/ArmorStandPacketGameTests send Inventory Sorter's real server actions and EMI's real
+    // recipe-fill packet at Numina's armor stand screen. Without the flag those tests say so in the log and pass.
+    if (project.hasProperty('withPacketMods')) {
+        runtimeOnly fg.deobf("curse.maven:${inventorysorter_curse}")
+        runtimeOnly fg.deobf("curse.maven:${emi_curse}")
+    }
     // Investigation runs (the pack's exact files): -PwithMekanism loads Mekanism, -PwithAu AlmostUnified (its config goes in
     // run/config/almostunified), -PwithCrt CraftTweaker and JEITweaker (scripts in run/scripts).
     if (project.hasProperty('withMekanism')) {

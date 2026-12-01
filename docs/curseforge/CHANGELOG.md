@@ -1,3 +1,33 @@
+# BSP-Mod Fixes 0.24.0
+
+Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
+
+## Added
+
+**An item duplication at Numina's armor stand is closed.** The stand's screen worked on a copy of what the stand wore, made when the screen opened. Two players at one stand could each take the same piece, a player could take a piece the destroyed stand had already dropped, and pieces were lost between two players. The screen now shows and edits what the stand wears at that moment, for everyone looking at it, and closes when the stand is gone or more than 8 blocks away. `armorStandLiveView` under `[powersuits]` in `bsp_mod_fixes-server.toml`.
+
+**Aqua Affinity works.** The module enchanted the Power Fist, and Minecraft only reads Aqua Affinity from armor, so mining under water stayed slow. With the module on, the fist now mines under water at its normal speed. `aquaAffinityOnTheFist`.
+
+**The Leaf Blower works.** A right click did nothing. It now clears leaves that grew (not leaves you placed), snow layers and small plants around you, up to the module's radius, and they drop what they drop when broken by hand. It respects claims, costs the module's price per use, clears at most 64 blocks a use and works twice a second at most. `leafBlowerWorks`, `leafBlowerMaxBlocks`.
+
+**Climb Assist works.** The module had no effect. Leggings with it switched on now let you walk up a full block without jumping. `climbAssistStepsUp`.
+
+**Shears work on blocks.** With the Shears module, leaves, cobwebs, grass and vines now drop themselves, as with real shears, and break at shears' speed. Each such block costs the module's price; without the energy they drop as by hand. `shearsGiveShearDrops`.
+
+**Sprint Assist gives its speed back.** The speed bonus stayed after you stopped, while flying or riding, and with an empty battery. It now ends about a quarter of a second after you stop moving or run out of energy. `sprintBonusOnlyWhileMoving`.
+
+**The Selective Miner keeps its limit.** It took up to 125 blocks whatever its limit slider said, and charged for all of them. It now stops at the limit you set, nearest blocks first. `selectiveMinerKeepsItsLimit`.
+
+**The Blink Drive no longer puts you in the wall.** It placed you on the surface of the block you aimed at, half inside it and half a block sideways. You now land in the free space in front of that block. Where you would not fit, nothing happens and nothing is charged. `blinkDriveLandsInFreeSpace`.
+
+**The Dimensional Rift refuses an unsafe jump.** When it found no safe place on the other side it sent you to an unchecked spot, into rock or into the air over lava, and charged for it. It now does nothing and charges nothing. It only counts air over a full solid block as safe, so under snowy ground or an ocean it may land you in a cave below, as it always did, or refuse. `riftNeedsASafeSpot`.
+
+**Parachute and Glider work together.** With both switched on, the Parachute always won and the Glider never glided. Sneaking in a fall still parachutes; sneaking with forward held now glides. `parachuteYieldsToGlider`.
+
+**The Cooling System needs energy.** It cooled just as fast with an empty battery. It now cools only as much as the suit's energy pays for. `coolingNeedsPower`.
+
+**An empty Power Fist is a bare hand.** With an empty battery the fist still dropped stone, ores and obsidian as a pickaxe would. A block that needs a tool now drops only when a tool module that fits it has the energy for it, and the Diamond Pick Upgrade only counts while it is switched on. `harvestNeedsPoweredModule`.
+
 # BSP-Mod Fixes 0.23.0
 
 Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).

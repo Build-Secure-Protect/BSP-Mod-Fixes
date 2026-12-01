@@ -48,6 +48,19 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue PS_ENCHANTMENT_NEEDS_MODULE_AND_ENERGY;
     public static final ForgeConfigSpec.BooleanValue PS_INVISIBILITY_NEEDS_POWER;
     public static final ForgeConfigSpec.BooleanValue PS_DEBUG_MODULE_SILENT;
+    public static final ForgeConfigSpec.BooleanValue PS_ARMOR_STAND_LIVE_VIEW;
+    public static final ForgeConfigSpec.BooleanValue PS_AQUA_AFFINITY_ON_THE_FIST;
+    public static final ForgeConfigSpec.BooleanValue PS_LEAF_BLOWER_WORKS;
+    public static final ForgeConfigSpec.IntValue PS_LEAF_BLOWER_MAX_BLOCKS;
+    public static final ForgeConfigSpec.BooleanValue PS_CLIMB_ASSIST_STEPS_UP;
+    public static final ForgeConfigSpec.BooleanValue PS_SHEARS_GIVE_SHEAR_DROPS;
+    public static final ForgeConfigSpec.BooleanValue PS_SPRINT_BONUS_ONLY_WHILE_MOVING;
+    public static final ForgeConfigSpec.BooleanValue PS_SELECTIVE_MINER_KEEPS_ITS_LIMIT;
+    public static final ForgeConfigSpec.BooleanValue PS_BLINK_DRIVE_LANDS_IN_FREE_SPACE;
+    public static final ForgeConfigSpec.BooleanValue PS_RIFT_NEEDS_A_SAFE_SPOT;
+    public static final ForgeConfigSpec.BooleanValue PS_PARACHUTE_YIELDS_TO_GLIDER;
+    public static final ForgeConfigSpec.BooleanValue PS_COOLING_NEEDS_POWER;
+    public static final ForgeConfigSpec.BooleanValue PS_HARVEST_NEEDS_POWERED_MODULE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -361,6 +374,77 @@ public final class FixesConfig {
                 "Powersuits ships a Debug Module with no recipe (creative mode or a command gives it) whose right click prints",
                 "the player's whole inventory to the console, a line a slot. true has the click do nothing; false leaves it.")
                 .define("debugModuleSilent", true);
+        PS_ARMOR_STAND_LIVE_VIEW = b.comment(
+                "Numina's armor stand screen copied the stand's six items into a list of its own when it opened and never looked",
+                "at the stand again; what a player put in went on the stand as a copy; and the screen stayed usable with the",
+                "stand destroyed and from any distance. Two viewers could each take the same item, one viewer could take an item",
+                "the destroyed stand had already dropped, and items were lost between two viewers. true makes the screen a live",
+                "view: its six slots read and write what the stand wears now, for every viewer, and it closes when the stand is",
+                "gone or more than 8 blocks away. false leaves Numina's behaviour. Read on both sides.")
+                .define("armorStandLiveView", true);
+        PS_AQUA_AFFINITY_ON_THE_FIST = b.comment(
+                "Powersuits' Aqua Affinity module enchants the Power Fist, and Minecraft reads Aqua Affinity from armor only, so",
+                "the module did nothing. true: while the module's enchantment is on the held fist, mining under water with the",
+                "fist is not slowed. false leaves it. Read on both sides.")
+                .define("aquaAffinityOnTheFist", true);
+        PS_LEAF_BLOWER_WORKS = b.comment(
+                "Powersuits' Leaf Blower answered a right click with success and did nothing. true gives it the function its",
+                "properties describe: a right click clears leaves that grew (not ones a player placed), snow layers and small",
+                "plants within its radius, nearest first, each block passing the check a player's own break passes and dropping",
+                "what it drops when broken by hand, for the module's configured price per use (also for a use whose blocks were",
+                "all refused), at most twice a second a player. false leaves it inert.")
+                .define("leafBlowerWorks", true);
+        PS_LEAF_BLOWER_MAX_BLOCKS = b.comment(
+                "The most blocks one use of the Leaf Blower tries (a block that may not be broken counts).")
+                .defineInRange("leafBlowerMaxBlocks", 64, 1, 4096);
+        PS_CLIMB_ASSIST_STEPS_UP = b.comment(
+                "Powersuits' Climb Assist module has no code. true: worn leggings with the module switched on raise the",
+                "wearer's step height by half a block, so the wearer walks up a full block. false leaves it without effect.")
+                .define("climbAssistStepsUp", true);
+        PS_SHEARS_GIVE_SHEAR_DROPS = b.comment(
+                "Powersuits' Shears module sheared animals but gave no shear drops from blocks (a cobweb gave string, leaves and",
+                "grass nothing), sped up cobwebs only and charged nothing. true: a fist with the module switched on and the",
+                "energy for it breaks leaves, cobwebs, wool and vines at shears' speed, gives what shears give wherever a block's",
+                "drops ask for shears, and charges the module's price for each such block. false leaves it. Read on both sides.")
+                .define("shearsGiveShearDrops", true);
+        PS_SPRINT_BONUS_ONLY_WHILE_MOVING = b.comment(
+                "Powersuits' Sprint Assist never took its speed bonus back: after one step it stayed while standing still, while",
+                "flying or riding and with an empty battery, until the module was switched off. true keeps the bonus for a tick",
+                "in which the module granted it and five ticks after. false leaves it.")
+                .define("sprintBonusOnlyWhileMoving", true);
+        PS_SELECTIVE_MINER_KEEPS_ITS_LIMIT = b.comment(
+                "Powersuits' Selective Miner removed up to 125 blocks whatever its limit was set to (1 to 60). true stops it at",
+                "its limit, the block the player broke included, nearest blocks first, and charges for those only. false leaves",
+                "it. Read on both sides.")
+                .define("selectiveMinerKeepsItsLimit", true);
+        PS_BLINK_DRIVE_LANDS_IN_FREE_SPACE = b.comment(
+                "Powersuits' Blink Drive put the player exactly on the face of the block aimed at, body inside the wall and half",
+                "a block sideways. true lands the player in the free space in front of that face and refuses the jump, without",
+                "charge, when the player would not fit there. false leaves it. Read on both sides.")
+                .define("blinkDriveLandsInFreeSpace", true);
+        PS_RIFT_NEEDS_A_SAFE_SPOT = b.comment(
+                "Powersuits' Dimensional Rift, finding no safe spot within 16 blocks on the other side, sent the player to an",
+                "unchecked position (inside rock, or over lava) and charged for it. true refuses that jump without charge.",
+                "Safe is Powersuits' own test, air over a full solid block: ground under snow, plants, water or ice is not.",
+                "false leaves it.")
+                .define("riftNeedsASafeSpot", true);
+        PS_PARACHUTE_YIELDS_TO_GLIDER = b.comment(
+                "With a Parachute and a Glider both switched on in a chestplate, Powersuits' Parachute always won, so the Glider",
+                "never glided. true has the Parachute step aside while the forward key is held and a Glider is switched on, as",
+                "its own code meant to. false leaves it. Read on both sides.")
+                .define("parachuteYieldsToGlider", true);
+        PS_COOLING_NEEDS_POWER = b.comment(
+                "Powersuits' Cooling System cooled first and charged afterwards without looking at the result, so it cooled as",
+                "fast on an empty battery as on a full one. true cools only as much as the suit's energy pays for. false leaves",
+                "it. (The module's cooling multiplier is read from the key Powersuits' config file really has,",
+                "coolingBonen_usergyCon_multiplier, whatever this switch says.)")
+                .define("coolingNeedsPower", true);
+        PS_HARVEST_NEEDS_POWERED_MODULE = b.comment(
+                "A Power Fist with a Pickaxe (and the Diamond Pick Upgrade) dropped stone, ores and obsidian with an empty",
+                "battery, and obsidian with the upgrade switched off, at bare-hand speed. true: a block that needs a tool",
+                "drops only when a tool module that fits it is installed, switched on (where it has a switch) and the suit",
+                "has the energy for one block. false leaves it.")
+                .define("harvestNeedsPoweredModule", true);
         b.pop();
         SPEC = b.build();
     }

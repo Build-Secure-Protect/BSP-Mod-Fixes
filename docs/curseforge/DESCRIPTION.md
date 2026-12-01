@@ -69,7 +69,7 @@ On a dedicated server, JEI showed no Metallurgic Infuser recipe for Infused Allo
 ## For server admins: installing
 
 1. Put the jar in `mods/` on every server and every client, next to Numina 2.3.13 and Modular Powersuits 2.3.13.
-2. Start each server once. The log says `BSP-Mod Fixes: 58 fixes in this build` and lists them (the client-only ones, and those for mods the server does not run, as skipped there). `bsp_mod_fixes-server.toml` appears in the world's `serverconfig` folder with the mod's settings.
+2. Start each server once. The log says `BSP-Mod Fixes: 70 fixes in this build` and lists them (the client-only ones, and those for mods the server does not run, as skipped there). `bsp_mod_fixes-server.toml` appears in the world's `serverconfig` folder with the mod's settings.
 3. Re-tune Powersuits' own server config for the two fixes that change what its numbers mean (below).
 
 ![Server settings to re-tune](https://raw.githubusercontent.com/Build-Secure-Protect/BSP-Mod-Fixes/main/docs/curseforge/images/server-settings.png)

@@ -149,6 +149,17 @@ public final class ProtectedBlocks {
         return allowed;
     }
 
+    /**
+     * The same check for a break that this mod itself makes (F-67's Leaf Blower): asked every time, whatever this fix's
+     * switch says, since no shipped behaviour is being kept there. True on the client.
+     */
+    public static boolean mayBreakOwn(Player player, BlockPos pos) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel serverLevel)) {
+            return true;
+        }
+        return ask(serverLevel, serverPlayer, pos);
+    }
+
     /** The positions of {@code positions} the player may break, in order; the same list when none is refused. */
     public static List<BlockPos> allowed(List<BlockPos> positions, Player player) {
         if (positions == null || positions.isEmpty() || !enabled() || player.level().isClientSide) {

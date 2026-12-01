@@ -34,7 +34,19 @@ import com.mrgregles.bsp_mod_fixes.fix.mffs.LoadedField;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.MffsGate;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.SelectionThread;
 import com.mrgregles.bsp_mod_fixes.fix.mffs.SpongeSampling;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ArmorStandView;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.AutoFeederMode;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.BlinkLanding;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ClimbAssistStep;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.CoolingPower;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.FistAquaAffinity;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.LeafBlower;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ParachuteGlider;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.PoweredHarvest;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.RiftSafeSpot;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.SelectiveLimit;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.ShearsDrops;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.SprintBonus;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ChargingBaseDrops;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.DebugModuleSilence;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.FistOwnMode;
@@ -54,6 +66,7 @@ import com.mrgregles.bsp_mod_fixes.fix.proxy.DeferredDisconnectScreen;
 import com.mrgregles.bsp_mod_fixes.fix.proxy.StalePacketDrop;
 import com.mrgregles.bsp_mod_fixes.fix.voltaic.CurioShielding;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.EventPriority;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -154,7 +167,18 @@ public final class Fixes {
             Map.entry("PowersuitsInvisibilityMixin", new Fix(InvisibilityPower.ID, InvisibilityPower.WHAT, InvisibilityPower.TARGET)),
             Map.entry("PowersuitsInvisibleRenderMixin", new Fix(InvisibilityPower.ID_RENDER, InvisibilityPower.WHAT_RENDER, InvisibilityPower.TARGET)),
             Map.entry("PowersuitsDebugModuleMixin", new Fix(DebugModuleSilence.ID, DebugModuleSilence.WHAT, DebugModuleSilence.TARGET)),
-            Map.entry("PowersuitsDebugClickMixin", new Fix(DebugModuleSilence.ID, DebugModuleSilence.WHAT, DebugModuleSilence.TARGET)));
+            Map.entry("PowersuitsDebugClickMixin", new Fix(DebugModuleSilence.ID, DebugModuleSilence.WHAT, DebugModuleSilence.TARGET)),
+            Map.entry("NuminaArmorStandSlotMixin", new Fix(ArmorStandView.ID, ArmorStandView.WHAT, ArmorStandView.TARGET)),
+            Map.entry("NuminaArmorStandMenuMixin", new Fix(ArmorStandView.ID, ArmorStandView.WHAT, ArmorStandView.TARGET)),
+            Map.entry("PowersuitsLeafBlowerMixin", new Fix(LeafBlower.ID, LeafBlower.WHAT, LeafBlower.TARGET)),
+            Map.entry("PowersuitsFistShearsMixin", new Fix(ShearsDrops.ID, ShearsDrops.WHAT, ShearsDrops.TARGET)),
+            Map.entry("PowersuitsSprintAssistMixin", new Fix(SprintBonus.ID, SprintBonus.WHAT, SprintBonus.TARGET)),
+            Map.entry("PowersuitsSelectiveMinerMixin", new Fix(SelectiveLimit.ID, SelectiveLimit.WHAT, SelectiveLimit.TARGET)),
+            Map.entry("PowersuitsBlinkDriveMixin", new Fix(BlinkLanding.ID, BlinkLanding.WHAT, BlinkLanding.TARGET)),
+            Map.entry("PowersuitsRiftMixin", new Fix(RiftSafeSpot.ID, RiftSafeSpot.WHAT, RiftSafeSpot.TARGET)),
+            Map.entry("PowersuitsParachuteMixin", new Fix(ParachuteGlider.ID, ParachuteGlider.WHAT, ParachuteGlider.TARGET)),
+            Map.entry("PowersuitsCoolingSystemMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)),
+            Map.entry("NuminaCoolingKeyMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)));
 
     private static final List<Fix> ACTIVE = Collections.synchronizedList(new ArrayList<>());
     /** Fixes the mixin plugin skipped, by id, with the reason (the EMI fixes without EMI at the pinned version; client-only fixes on a dedicated server). */
@@ -170,6 +194,19 @@ public final class Fixes {
         MinecraftForge.EVENT_BUS.addListener(EnergyShield::onHurt);  // F-8 (c)
         MinecraftForge.EVENT_BUS.addListener(FlyingSpeedKeeper::onPlayerTick); // F-24, the guard (the mixins do the rest)
         MinecraftForge.EVENT_BUS.addListener(EnchantmentKeeper::onPlayerTick); // F-60, a held fist's marked enchantments need their module
+        // F-66, F-69: after Powersuits' own break-speed listener, which sets the speed its modules give
+        // F-69's speed half, kept together with its mixin (whose target loads after this; the dev-only skip list is read
+        // directly). Registered before F-66's listener of the same priority: shears' speed is worked out from the speed
+        // Minecraft gave, water penalty included, and F-66 then takes that penalty off whatever speed stands
+        if (!MixinFixPlugin.switchedOff("PowersuitsFistShearsMixin", System.getProperty(MixinFixPlugin.SKIP_PROPERTY))) {
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, ShearsDrops::onBreakSpeed);
+        }
+        active(FistAquaAffinity.ID, FistAquaAffinity.WHAT, FistAquaAffinity.TARGET);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, FistAquaAffinity::onBreakSpeed);
+        active(ClimbAssistStep.ID, ClimbAssistStep.WHAT, ClimbAssistStep.TARGET);            // F-68
+        MinecraftForge.EVENT_BUS.addListener(ClimbAssistStep::onPlayerTick);
+        active(PoweredHarvest.ID, PoweredHarvest.WHAT, PoweredHarvest.TARGET);               // F-76, after Powersuits' harvest listener
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, PoweredHarvest::onHarvestCheck);
         // F-29, only beside the Compact Machines build it was written for, and only when its mixins were not skipped (the plugin
         // has decided by now): without them Compact Machines forces rooms itself, and clearing its flags at start would undo that
         if (CmGate.installedVersion().map(CmGate.VERSION::equals).orElse(false) && !SKIPPED.containsKey(RoomHolds.ID)) {
