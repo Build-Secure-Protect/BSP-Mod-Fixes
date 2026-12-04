@@ -91,6 +91,13 @@ minecraft {
             if (project.hasProperty('readoutProbe')) {
                 property 'bsp_mod_fixes.readoutProbe', 'true'
             }
+            // ./gradlew runClient -PfovProbe -PquickPlay=emitest: dresses the player in leggings with a full Sprint Assist, has
+            // them move and stand at three FOV Effects settings with F-77 off and on, then with Binoculars, and logs
+            // the view modifier Minecraft ends up with each time (gametest/FovProbe). Add -PskipFixes=PowersuitsSprintAssistMixin
+            // to see the bonus stay while standing, as shipped.
+            if (project.hasProperty('fovProbe')) {
+                property 'bsp_mod_fixes.fovProbe', 'true'
+            }
             // ./gradlew runClient -PwithCm -PpreviewProbe -PquickPlay=cmtest: opens Compact Machines' room preview thirty
             // times and logs the OpenGL objects and memory before and after (gametest/PreviewProbe). The world must be one
             // kept for Compact Machines runs: its room dimension is written into the save.

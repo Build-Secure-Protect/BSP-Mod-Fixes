@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format is b
 
 Nothing yet.
 
+## [0.25.0] - 2026-12-04
+
+### Added
+- F-77 (Numina 2.3.13 and Modular Powersuits 2.3.13, client side): a suit's speed does not distort the field of view. Minecraft widens the view by the wearer's movement-speed attribute, to which the Sprint Assist adds up to +0.2 on a base of 0.1. Numina's own FOV fix (on by default) divides that widening out again, but after the player's "FOV Effects" setting has scaled the modifier and by the unscaled speed part: at 100 % the two cancel, below it the view zooms in (measured on a client with the walking bonus: 0.75 at 50 %, 0.50 at 0 %). And Powersuits' Binoculars work their view out from Minecraft's original modifier, speed part included, overwriting Numina's result (measured: 4.0 with new Binoculars where 2.0 is their own). As shipped the bonus also stayed after the first step, so either distortion stayed while standing still until the module was switched off (F-70 of 0.24.0 takes the bonus back). `mixin/NuminaFovFixMixin` redirects the two values Numina's handler sets: while the event is as Forge made it, the division is done on the unscaled modifier and the setting applied afterwards (at 100 % the result is Numina's own); once another listener has changed the event (a bow that starts again from the original, the Binoculars when they ran first) Numina's own value stands, so the fix is never worse than as shipped; Numina's flat 0.15 while sprinting is scaled with the setting. `mixin/PowersuitsBinocularsFovMixin` has the Binoculars start from the modifier the event holds once Numina's fix has run for that event (measured with the slider at a half: 0.381 as shipped, 0.190 with the fix, the Binoculars' own zoom). Both targets are client-only classes (gated; "skipped: client-side only" on a dedicated server). `[powersuits] suitFovStaysNormal` (default true).
+- Dev only: `ModuleWorkGameTests.a_suits_speed_does_not_distort_the_field_of_view` (113 tests in all): the view arithmetic, and a player ticked as the server ticks one through sprinting, walking and standing, read on the player's own speed attribute (which also shows F-70 on the real attribute: back to 0.1 after standing; as shipped it stays). `gametest/FovProbe` and the run flag `-PfovProbe`: on a dev client the player moves and stands at three FOV Effects settings with the switch off and on, then with Binoculars new and zoomed, and the view modifier Minecraft ends up with is logged.
+
 ## [0.24.0] - 2026-12-01
 
 ### Added

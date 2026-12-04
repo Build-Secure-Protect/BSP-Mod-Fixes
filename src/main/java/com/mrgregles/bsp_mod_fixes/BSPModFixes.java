@@ -47,6 +47,9 @@ public class BSPModFixes {
         if (Boolean.getBoolean("bsp_mod_fixes.titleProbe")) {
             context.getModEventBus().addListener((FMLLoadCompleteEvent e) -> runProbe("TitleProbe", "install"));
         }
+        if (Boolean.getBoolean("bsp_mod_fixes.fovProbe")) {
+            context.getModEventBus().addListener((FMLLoadCompleteEvent e) -> runProbe("FovProbe", "install"));
+        }
         if (Boolean.getBoolean("bsp_mod_fixes.readoutProbe")) {
             context.getModEventBus().addListener((FMLLoadCompleteEvent e) -> runProbe("ReadoutProbe", "install"));
         }

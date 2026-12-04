@@ -13,7 +13,7 @@ import java.util.Set;
  */
 public final class ClientGate {
     /** The mixins of bsp_mod_fixes.mixins.json whose target class exists on a client only (simple names): F-17's into Minecraft, F-26's into Powersuits' meter overlay. */
-    public static final Set<String> MIXINS = Set.of("DisconnectedScreenThreadMixin", "PowersuitsMeterMixin", "PowersuitsInvisibleRenderMixin");
+    public static final Set<String> MIXINS = Set.of("DisconnectedScreenThreadMixin", "PowersuitsMeterMixin", "PowersuitsInvisibleRenderMixin", "NuminaFovFixMixin", "PowersuitsBinocularsFovMixin");
     public static final String SERVER_REASON = "client-side only, nothing to patch on a dedicated server";
 
     private ClientGate() {}

@@ -100,6 +100,7 @@ What each fix does is in `CHANGELOG.md`; the server settings that go with it are
 | F-74 | Powersuits | With a Parachute and a Glider both switched on, the Parachute steps aside while the forward key is held, so the Glider glides (the Parachute always won). `parachuteYieldsToGlider` under `[powersuits]`. |
 | F-75 | Powersuits, Numina | The Cooling System cools only as much as the suit's energy pays for (it cooled as fast on an empty battery), and its multiplier is read from the key Powersuits' config file really has. `coolingNeedsPower` under `[powersuits]`. |
 | F-76 | Numina, Powersuits | A block that needs a tool drops for a Power Fist only when a fitting tool module is switched on and the suit has the energy for it (an empty fist dropped ores and obsidian). `harvestNeedsPoweredModule` under `[powersuits]`. |
+| F-77 | Numina, Powersuits | A suit's speed no longer distorts the field of view: Numina's own FOV fix now follows the player's "FOV Effects" setting (below 100 % it zoomed the view in, to half at 0 %), and the Binoculars no longer bring the speed's widening back. Client side. `suitFovStaysNormal` under `[powersuits]`. |
 
 ## Requirements
 

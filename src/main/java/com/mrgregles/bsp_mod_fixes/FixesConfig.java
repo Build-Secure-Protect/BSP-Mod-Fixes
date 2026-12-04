@@ -61,6 +61,7 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue PS_PARACHUTE_YIELDS_TO_GLIDER;
     public static final ForgeConfigSpec.BooleanValue PS_COOLING_NEEDS_POWER;
     public static final ForgeConfigSpec.BooleanValue PS_HARVEST_NEEDS_POWERED_MODULE;
+    public static final ForgeConfigSpec.BooleanValue PS_SUIT_FOV_STAYS_NORMAL;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -445,6 +446,14 @@ public final class FixesConfig {
                 "drops only when a tool module that fits it is installed, switched on (where it has a switch) and the suit",
                 "has the energy for one block. false leaves it.")
                 .define("harvestNeedsPoweredModule", true);
+        PS_SUIT_FOV_STAYS_NORMAL = b.comment(
+                "Minecraft widens the field of view by the wearer's speed, and a suit's Sprint Assist adds a lot of it. Numina's",
+                "own FOV fix (on by default) takes that widening out again, but divides after the player's FOV Effects setting:",
+                "below 100 % the view zoomed in instead (to half at 0 %), and Powersuits' Binoculars brought the widening back.",
+                "true makes Numina's fix follow the FOV Effects setting and the Binoculars start from the corrected view. At",
+                "FOV Effects 100 % without Binoculars nothing changes. false leaves both as shipped. Read on the client (Forge",
+                "sends this file to each client at login).")
+                .define("suitFovStaysNormal", true);
         b.pop();
         SPEC = b.build();
     }

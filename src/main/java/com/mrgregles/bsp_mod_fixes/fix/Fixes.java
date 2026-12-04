@@ -47,6 +47,7 @@ import com.mrgregles.bsp_mod_fixes.fix.powersuits.RiftSafeSpot;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.SelectiveLimit;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ShearsDrops;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.SprintBonus;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.SuitFov;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ChargingBaseDrops;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.DebugModuleSilence;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.FistOwnMode;
@@ -62,6 +63,7 @@ import com.mrgregles.bsp_mod_fixes.fix.powersuits.RepulsorOwnBlock;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.RailgunShot;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.SilkTouchConfigKey;
 import com.mrgregles.bsp_mod_fixes.fix.jei.JeiStartGate;
+import com.mrgregles.bsp_mod_fixes.fix.proxy.ClientGate;
 import com.mrgregles.bsp_mod_fixes.fix.proxy.DeferredDisconnectScreen;
 import com.mrgregles.bsp_mod_fixes.fix.proxy.StalePacketDrop;
 import com.mrgregles.bsp_mod_fixes.fix.voltaic.CurioShielding;
@@ -178,7 +180,9 @@ public final class Fixes {
             Map.entry("PowersuitsRiftMixin", new Fix(RiftSafeSpot.ID, RiftSafeSpot.WHAT, RiftSafeSpot.TARGET)),
             Map.entry("PowersuitsParachuteMixin", new Fix(ParachuteGlider.ID, ParachuteGlider.WHAT, ParachuteGlider.TARGET)),
             Map.entry("PowersuitsCoolingSystemMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)),
-            Map.entry("NuminaCoolingKeyMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)));
+            Map.entry("NuminaCoolingKeyMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)),
+            Map.entry("NuminaFovFixMixin", new Fix(SuitFov.ID, SuitFov.WHAT, SuitFov.TARGET)),
+            Map.entry("PowersuitsBinocularsFovMixin", new Fix(SuitFov.ID, SuitFov.WHAT, SuitFov.TARGET)));
 
     private static final List<Fix> ACTIVE = Collections.synchronizedList(new ArrayList<>());
     /** Fixes the mixin plugin skipped, by id, with the reason (the EMI fixes without EMI at the pinned version; client-only fixes on a dedicated server). */

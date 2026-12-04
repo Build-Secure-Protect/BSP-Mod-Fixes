@@ -16,6 +16,7 @@ import com.mrgregles.bsp_mod_fixes.fix.powersuits.RiftSafeSpot;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.SelectiveLimit;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ShearsDrops;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.SprintBonus;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.SuitFov;
 import lehjr.numina.common.capabilities.NuminaCapabilities;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.miningenhancement.IMiningEnhancementModule;
@@ -654,6 +655,70 @@ public class ModuleWorkGameTests {
             h.assertTrue(empty == 0, "sprinting on an empty battery: no bonus: " + empty);
         } else {
             h.assertTrue(empty == walking, "as shipped the last bonus stays on an empty battery: " + empty);
+        }
+        h.succeed();
+    }
+
+    // ---------------------------------------------------------------- F-77
+
+    /** One whole server tick of the player, as the server runs it, after the movement a packet would have brought. */
+    private static void liveTick(ServerPlayer p, boolean sprinting, float distance) {
+        p.setSprinting(sprinting);
+        p.setOnGround(true);
+        p.walkDist += distance;
+        p.doTick();
+    }
+
+    @GameTest(template = ModFixesGameTests.EMPTY)
+    public void a_suits_speed_does_not_distort_the_field_of_view(GameTestHelper h) {
+        boolean bonusTakenBack = fixOn(h, SprintBonus.ID);
+        // pure: a wearer walking with the full bonus has a speed of 0.3: Minecraft's view modifier is 2.0, and the speed's part is 2.0
+        h.assertTrue(Math.abs(SuitFov.speedFactor(0.3, 0.1f) - 2.0) < 1e-6, "pure: the speed's part is (speed / walking speed + 1) / 2: " + SuitFov.speedFactor(0.3, 0.1f));
+        double factor = 2.0;
+        h.assertTrue(SuitFov.speedRemoved(2.0f, 2.0f, 1.0f, 1.0, factor) == 1.0f, "pure: at FOV Effects 100 % the speed's part is divided out, as Numina does");
+        h.assertTrue(SuitFov.speedRemoved(2.0f, 1.5f, 0.75f, 0.5, factor) == 1.0f && SuitFov.speedRemoved(2.0f, 1.0f, 0.5f, 0.0, factor) == 1.0f,
+                "pure: at 50 % and at 0 % the view is 1 as well (Numina's own division gives 0.75 and 0.5)");
+        float flying = (float) net.minecraft.util.Mth.lerp(0.5, 1.0, 2.2f);
+        h.assertTrue(Math.abs(SuitFov.speedRemoved(2.2f, flying, flying / 2, 0.5, factor) - 1.05f) < 1e-5, "pure: what is not speed stays in (flying, 1.1: 1.05 at 50 %): "
+                + SuitFov.speedRemoved(2.2f, flying, flying / 2, 0.5, factor));
+        h.assertTrue(SuitFov.speedRemoved(2.0f, 2.0f, 1.0f, 0.0, factor) == 1.0f && SuitFov.speedRemoved(2.0f, 0.4f, 0.2f, 0.5, factor) == 0.2f,
+                "pure: once another listener has changed the event (a bow starting from the original, Binoculars first), Numina's own value stands");
+        h.assertTrue(SuitFov.speedRemoved(2.0f, 2.0f, 7.0f, 1.0, 0.0) == 7.0f && SuitFov.speedRemoved(2.0f, 2.0f, 7.0f, 1.0, Double.NaN) == 7.0f, "pure: no division by a speed part that is not a positive number");
+        Object first = new Object(), second = new Object();
+        SuitFov.ran(first);
+        h.assertTrue(SuitFov.binocularsBase(first, 2.0f, 1.0f) == 1.0f && SuitFov.binocularsBase(second, 2.0f, 1.0f) == 2.0f,
+                "pure: the Binoculars start from the corrected view once Numina's fix has run for that event, from the original before");
+        h.assertTrue(com.mrgregles.bsp_mod_fixes.fix.proxy.ClientGate.gates("NuminaFovFixMixin") && com.mrgregles.bsp_mod_fixes.fix.proxy.ClientGate.gates("PowersuitsBinocularsFovMixin"),
+                "both mixins are client-only and gated");
+        h.assertTrue(Math.abs(SuitFov.sprintAdded(1.0f, 1.15f, 1.0) - 1.15f) < 1e-6 && Math.abs(SuitFov.sprintAdded(1.0f, 1.15f, 0.5) - 1.075f) < 1e-6 && SuitFov.sprintAdded(1.0f, 1.15f, 0.0) == 1.0f,
+                "pure: the sprint bonus follows the FOV Effects setting");
+
+        ServerPlayer p = Suits.wearing(h, EquipmentSlot.LEGS, Suits.LEGGINGS, Suits.BATTERY, Suits.SPRINT_ASSIST);
+        Suits.charge(p, 900_000);
+        IModularItem leggings = Suits.modular(p, EquipmentSlot.LEGS);
+        leggings.toggleModule(Suits.SPRINT_ASSIST, true);
+        leggings.setModuleTweakDouble(Suits.SPRINT_ASSIST, "sprintAssist", 1.0);
+        leggings.setModuleTweakDouble(Suits.SPRINT_ASSIST, "walkingAssist", 1.0);
+        net.minecraft.world.entity.ai.attributes.AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
+        float walk = p.getAbilities().getWalkingSpeed();
+        for (int i = 0; i < 10; i++) {
+            liveTick(p, true, 0.17f);
+        }
+        double sprinting = speed.getValue();
+        h.assertTrue(sprinting > 0.34 && SuitFov.speedFactor(sprinting, walk) > 2.2, "sprinting, the player's own speed carries the bonus, and Minecraft's speed part of the view is over 2.2: "
+                + sprinting + ", " + SuitFov.speedFactor(sprinting, walk));
+        for (int i = 0; i < 10; i++) {
+            liveTick(p, false, 0.1f);
+        }
+        h.assertTrue(speed.getValue() > 0.29, "walking, the speed carries the walking bonus: " + speed.getValue());
+        for (int i = 0; i < 20; i++) {
+            liveTick(p, false, 0f);
+        }
+        double standing = speed.getValue();
+        if (bonusTakenBack) {
+            h.assertTrue(Math.abs(standing - 0.1) < 1e-6, "standing still, the player's own speed is back to normal (F-70, through the real tick): " + standing);
+        } else {
+            h.assertTrue(standing > 0.29, "as shipped the bonus stays on the player while standing still: " + standing);
         }
         h.succeed();
     }

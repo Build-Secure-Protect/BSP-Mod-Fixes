@@ -88,7 +88,9 @@
     "PowersuitsRiftMixin",
     "PowersuitsParachuteMixin",
     "PowersuitsCoolingSystemMixin",
-    "NuminaCoolingKeyMixin"
+    "NuminaCoolingKeyMixin",
+    "NuminaFovFixMixin",
+    "PowersuitsBinocularsFovMixin"
   ],
   "injectors": {
     "defaultRequire": 1

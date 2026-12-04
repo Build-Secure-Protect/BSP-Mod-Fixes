@@ -1117,3 +1117,53 @@ Runs: `-PwithPacketMods` **112/112**, and **112/112** with the twenty-eight mixi
 Limits, said plainly: the servers run EMI 1.1.22 and this run loads 1.1.24 (the version the build compiles against and the client has). The two versions' `FillRecipeC2SPacket.apply` were compared instruction by instruction: 1.1.24 adds one test (a crafting slot that is still occupied is not overwritten); both reach the menu only through the slots' own methods, which is what the fix serves from the stand. A hostile client can send other shapes of this packet than the three tried; whatever it names, it can only read, take from and set the six slots. Still not tried: two real clients.
 
 Found in passing, not part of this build: `-PwithEmi` no longer starts a run. JEI 15.75.0.243 (the pack's build since 0.19.0) asks for a mod `mezz_config`, which the flag does not load. `-PwithPacketMods` therefore loads EMI without JEI.
+
+## 2026-12-04: MF-57, a suit's speed and the field of view: F-77 (D228)
+
+The owner's report: with the Sprint Assist turned up the camera's field of view is extreme, also when not sprinting or walking, and stays so after one step until the module is switched off and on.
+
+**A first form of F-77 was built, audited and thrown away.** It took the Sprint Assist's bonus out of Minecraft's view arithmetic by itself. The audit found (and the bytecode and a client run confirmed) that Numina already ships a "FOV fix" on the same event, on by default, so the first form stacked with it and made the view worse in single player (0.50 walking), and that it could not work on a server at all (Powersuits' modifier ids are random per JVM). The cause it assumed, the plain widening, never reaches the screen at the pack's settings.
+
+What was then measured on a real client (`gametest/FovProbe`, `./gradlew runClient -PfovProbe -PquickPlay=emitest -PskipFixes=PowersuitsSprintAssistMixin`: Numina and Powersuits alone, single player, leggings with a Sprint Assist at full sliders, the bonus staying as shipped; the view modifier is `AbstractClientPlayer.getFieldOfViewModifier()` with every listener applied; client speed 0.3):
+
+| FOV Effects | As shipped | With F-77 |
+|---|---|---|
+| 100 % | 1.000 | 1.000 |
+| 50 % | 0.750 | 1.000 |
+| 0 % | 0.500 | 1.000 |
+| 100 %, new Binoculars in the helmet | 4.000 | 2.000 (the Binoculars' own) |
+| 100 %, Binoculars with the slider at a half | 0.381 | 0.190 (the Binoculars' own) |
+
+Minecraft draws nothing wider than 1.5, so the two figures for new Binoculars look the same on screen; the zoomed pair is the one that shows.
+
+The same figures moving and 2 s after stopping, because as shipped the bonus stays (F-70 of 0.24.0 takes it back; the instance the report came from had 0.20.0). An earlier run of the first probe had the player sprinting at 100 %: 1.150, an ordinary sprint.
+
+Causes: Numina's `FOVUpdateEventHandler.onFOVUpdate` sets `new = new / ((speed / walkingSpeed + 1) / 2)`, where `new` is already scaled by the FOV Effects setting and the divisor is not; Powersuits' `RenderEventHandler` (the Binoculars) sets `new = original / fieldOfView` from the unscaled, uncorrected original.
+
+F-77 (`fix/powersuits/SuitFov`; `mixin/NuminaFovFixMixin`, `mixin/PowersuitsBinocularsFovMixin`, both in `ClientGate`): two `@Redirect`s of the two `setNewFovModifier` calls in Numina's handler (ordinal 0: the division on the unscaled modifier, kept in proportion to what the event holds; ordinal 1: the 0.15 sprint bonus scaled), and one `@Redirect` (`allow = 1`) of the `getFovModifier()` read in the Binoculars' `lambda$onFOVUpdate$8` to the modifier the event holds now. Numina's own conditions (its client config, its toggle key) are untouched.
+
+Headless: 1 new GameTest (113 in all), `a_suits_speed_does_not_distort_the_field_of_view` (the arithmetic; F-70 on the player's real attribute through `ServerPlayer.doTick()`). Runs: `./gradlew runGameTestServer` **113/113** plain (71 entries, F-77 "skipped: client-side only") and **113/113** with the twenty-eight server-side mixins skipped. A check build under a temporary version name (deleted again): clean; both lambda and method names are present in the released jars.
+
+Untested, said plainly: a dedicated server with a real client (the probe is single player; the two mixins are client-side and need nothing from the server but the config switch); sprinting on a client with the fix: in every run of `FovProbe` the sprint did not start after the probe's teleport (the lines show the walking speed), so the second redirect, the sprint bonus's scaling, has never run on a client and rests on the arithmetic test alone; the 1.150 above is from before the fix existed; the pack's other mods that touch the same event (Tinkers' Construct, Cucumber, Gobber, Create Big Cannons, Balm, PneumaticCraft, Just Zoom and Immersive Aircraft were found by a scan and not read through); Binoculars with their slider raised.
+
+Which of the two faults the owner saw is not known: every instance on this machine has FOV Effects at 100 %, where only the Binoculars distort the view. Both are fixed.
+
+In game, the owner's checks (none run yet; they need **this build** in the instance's `mods` folder in place of 0.20.0):
+- [ ] Options, Video Settings, FOV Effects at OFF: with the Sprint Assist at full sliders the view does not zoom in while moving or after stopping.
+- [ ] FOV Effects at 100 %: sprinting looks like an ordinary sprint, as before.
+- [ ] A helmet with Binoculars and the Sprint Assist: the view is the Binoculars' zoom and does not change with the suit's speed.
+- [ ] Stop after sprinting: the speed is normal within half a second, with no need to switch the module off and on (F-70).
+
+## 2026-12-04: second audit, of the rebuilt F-77
+
+One independent pass over the rebuilt fix, a check build, both GameTest logs, the client probe's output and the released jars. **No must-fix.** Found sound: the three redirects hit exactly the intended instructions in the released jars (Numina's two `setNewFovModifier` calls, division then sprint add; the one `getFovModifier()` in the Binoculars' lambda); Forge's names are unobfuscated; the arithmetic matches the wanted view in every combination of setting, speed source, flying, bow and zoom when Numina's listener runs first, is bit-identical to Numina's at 100 %, and reproduces every line of the probe; with the switch off it is an exact pass-through; a dedicated server skips both mixins.
+
+**Should-fix, taken**:
+- Beside a listener that sets the event's modifier from Minecraft's original before Numina runs (Gobber's bows, read in its bytecode), the first rebuilt form made the view worse than as shipped below 100 % (2.0 at 0 % where shipped gives 1.0). Now the corrected value is used only while the event is as Forge made it; otherwise Numina's own value stands.
+- The Binoculars and Numina's fix have the same priority and either may run first. The Binoculars now start from the event's modifier only once Numina's fix has run for that event, and from the original otherwise (Numina's division then follows, as shipped).
+- The sprint redirect had never run on a client, and the docs read as if it had: said so above; the probe's lines now name the keys held, not "sprinting".
+- Tests: a flying case that fails if the original is ignored; the changed-event case; the Binoculars' base before and after Numina's fix; both mixin names in the client gate. The probe gained Binoculars with the slider raised.
+
+**Noted, not changed**: with Binoculars running first and sprinting, Numina's 0.15 is added after the zoom (as shipped); with a walking speed of 0 the fix leaves the modifier alone where Numina sets 0; Cucumber, Create Big Cannons, Balm, Just Zoom and Immersive Aircraft were not read (the changed-event rule covers any that start from the original).
+
+After the fixes: `./gradlew runGameTestServer` **113/113** plain and with the twenty-eight server-side mixins skipped; the client probe as in the table above.

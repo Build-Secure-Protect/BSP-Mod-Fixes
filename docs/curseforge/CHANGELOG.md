@@ -1,3 +1,15 @@
+# BSP-Mod Fixes 0.25.0
+
+Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
+
+## Added
+
+**A suit's speed no longer distorts your view.** Minecraft widens the camera with your speed, and the Sprint Assist adds a lot of speed. Numina takes that widening out again, but it did so wrongly whenever "FOV Effects" in Video Settings was below 100 %: the view zoomed in instead, to half with FOV Effects off, and (because the speed bonus used to stay) it stayed zoomed in after you stopped. Numina's correction now follows your FOV Effects setting, so the view stays normal at every setting. At 100 % nothing changes.
+
+**Binoculars keep their own zoom.** The Binoculars module ignored Numina's correction, so the suit's speed changed how far they zoomed. They now zoom the same whether or not the Sprint Assist is giving you speed.
+
+Both are on the client. `suitFovStaysNormal` under `[powersuits]` in `bsp_mod_fixes-server.toml`. The speed bonus itself already ends when you stop since 0.24.0.
+
 # BSP-Mod Fixes 0.24.0
 
 Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, and Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
