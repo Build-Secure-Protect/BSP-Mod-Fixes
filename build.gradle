@@ -119,6 +119,10 @@ minecraft {
             if (project.hasProperty('withCm')) {
                 args '--world', 'world_cm'
             }
+            // AllTheModium adds datapack dimensions too: -PwithAtm runs keep a world of their own (run/world_atm).
+            if (project.hasProperty('withAtm')) {
+                args '--world', 'world_atm'
+            }
             // -PwithBallistix runs keep a world of their own as well: the blasts tear up and generate terrain far from the tests.
             if (project.hasProperty('withBallistix')) {
                 args '--world', 'world_ballistix'
@@ -134,6 +138,10 @@ minecraft {
             // cannot load without the mod, so -PwithCm runs keep a world folder of their own (run/world_cm).
             if (project.hasProperty('withCm')) {
                 args '--world', 'world_cm'
+            }
+            // AllTheModium adds datapack dimensions too: -PwithAtm runs keep a world of their own (run/world_atm).
+            if (project.hasProperty('withAtm')) {
+                args '--world', 'world_atm'
             }
             // -PwithBallistix runs keep a world of their own as well: the blasts tear up and generate terrain far from the tests.
             if (project.hasProperty('withBallistix')) {
@@ -186,6 +194,10 @@ dependencies {
     compileOnly fg.deobf("curse.maven:${geckolib_curse}")
     compileOnly fg.deobf("${ae2addonlib_maven}")
 
+    // AllTheModium, on the compile path only so that the mixin tooling can find the teleport pad class the fix names (F-78);
+    // optional at runtime, gated to its exact version (fix/allthemodium/AtmGate).
+    compileOnly fg.deobf("curse.maven:${atm_curse}")
+
     // Gobber 2, compiled against for the dragon armour flight fix (F-27); optional at runtime, gated to gobber_version.
     compileOnly fg.deobf("curse.maven:${gobber_curse}")
 
@@ -225,6 +237,14 @@ dependencies {
     // ./gradlew runGameTestServer -PwithPacketMods (or any run): Inventory Sorter (the pack's exact file) and EMI by itself load,
     // so the F-65 tests of gametest/ArmorStandPacketGameTests send Inventory Sorter's real server actions and EMI's real
     // recipe-fill packet at Numina's armor stand screen. Without the flag those tests say so in the log and pass.
+    // ./gradlew runGameTestServer -PwithAtm (or any run): AllTheModium, AllTheOres and GeckoLib load (the pack's exact files), so
+    // gametest/TeleportPadGameTests places, breaks and removes real teleport pads (F-78). Without the flag the test says so
+    // in the log and passes.
+    if (project.hasProperty('withAtm')) {
+        runtimeOnly fg.deobf("curse.maven:${atm_curse}")
+        runtimeOnly fg.deobf("curse.maven:${alltheores_curse}")
+        runtimeOnly fg.deobf("curse.maven:${atm_geckolib_curse}")
+    }
     if (project.hasProperty('withPacketMods')) {
         runtimeOnly fg.deobf("curse.maven:${inventorysorter_curse}")
         runtimeOnly fg.deobf("curse.maven:${emi_curse}")
@@ -348,7 +368,7 @@ tasks.named('processResources', ProcessResources).configure {
             mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
             mod_authors: mod_authors, mod_description: mod_description,
             numina_version_range: numina_version_range, powersuits_version_range: powersuits_version_range,
-            emi_version: emi_version, aae_version: aae_version, gobber_version: gobber_version, cm_version: cm_version, mffs_version: mffs_version, dr_version: dr_version, if_version: if_version, voltaic_version: voltaic_version, evolvedmekanism_version: evolvedmekanism_version,
+            emi_version: emi_version, aae_version: aae_version, gobber_version: gobber_version, cm_version: cm_version, mffs_version: mffs_version, dr_version: dr_version, if_version: if_version, voltaic_version: voltaic_version, evolvedmekanism_version: evolvedmekanism_version, atm_version: atm_version,
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {

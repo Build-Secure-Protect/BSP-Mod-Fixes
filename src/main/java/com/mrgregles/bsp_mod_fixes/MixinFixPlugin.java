@@ -61,6 +61,9 @@ public final class MixinFixPlugin implements IMixinConfigPlugin {
         if (AaeGate.gates(simpleName)) {
             return AaeGate.allows(simpleName);
         }
+        if (com.mrgregles.bsp_mod_fixes.fix.allthemodium.AtmGate.gates(simpleName)) {
+            return com.mrgregles.bsp_mod_fixes.fix.allthemodium.AtmGate.allows(simpleName);
+        }
         if (GobberGate.gates(simpleName)) {
             return GobberGate.allows(simpleName);
         }

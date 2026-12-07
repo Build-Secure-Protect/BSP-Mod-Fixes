@@ -182,7 +182,9 @@ public final class Fixes {
             Map.entry("PowersuitsCoolingSystemMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)),
             Map.entry("NuminaCoolingKeyMixin", new Fix(CoolingPower.ID, CoolingPower.WHAT, CoolingPower.TARGET)),
             Map.entry("NuminaFovFixMixin", new Fix(SuitFov.ID, SuitFov.WHAT, SuitFov.TARGET)),
-            Map.entry("PowersuitsBinocularsFovMixin", new Fix(SuitFov.ID, SuitFov.WHAT, SuitFov.TARGET)));
+            Map.entry("PowersuitsBinocularsFovMixin", new Fix(SuitFov.ID, SuitFov.WHAT, SuitFov.TARGET)),
+            Map.entry("AllthemodiumTeleportPadMixin", new Fix(com.mrgregles.bsp_mod_fixes.fix.allthemodium.PadReturn.ID,
+                    com.mrgregles.bsp_mod_fixes.fix.allthemodium.PadReturn.WHAT, com.mrgregles.bsp_mod_fixes.fix.allthemodium.PadReturn.TARGET)));
 
     private static final List<Fix> ACTIVE = Collections.synchronizedList(new ArrayList<>());
     /** Fixes the mixin plugin skipped, by id, with the reason (the EMI fixes without EMI at the pinned version; client-only fixes on a dedicated server). */

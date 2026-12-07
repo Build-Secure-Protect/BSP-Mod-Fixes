@@ -1167,3 +1167,35 @@ One independent pass over the rebuilt fix, a check build, both GameTest logs, th
 **Noted, not changed**: with Binoculars running first and sprinting, Numina's 0.15 is added after the zoom (as shipped); with a walking speed of 0 the fix leaves the modifier alone where Numina sets 0; Cucumber, Create Big Cannons, Balm, Just Zoom and Immersive Aircraft were not read (the changed-event rule covers any that start from the original).
 
 After the fixes: `./gradlew runGameTestServer` **113/113** plain and with the twenty-eight server-side mixins skipped; the client probe as in the table above.
+
+## 2026-12-07: MF-58 and MF-59, AllTheModium's teleport pad gives itself back: F-78 (D229)
+
+The owner's report: a broken teleport pad drops nothing; believed to be by design against duplication; wanted: the player gets a pad back.
+
+Cause, read in `allthemodium-1.20.1-47.1.25-2.5.8.jar` and then shown by the test's as-shipped leg: the pad is registered with `noLootTable()` (and none of the jar's 92 block loot tables is for it; nothing in the pack adds one); `com.thevortex.allthemodium.blocks.TeleportPad.teleport` looks for a pad in the destination's column and, finding none, sets a new one with `setBlockAndUpdate`, so a pad that dropped could be multiplied by travelling. By design in AllTheModium; not a fault of the pack or of this mod.
+
+F-78 (`fix/allthemodium/PadReturn`, `PlacedPads`, `AtmGate`; `mixin/AllthemodiumTeleportPadMixin`): the mixin extends `Block` and adds `setPlacedBy`, `playerWillDestroy` and `onRemove` to the pad class (`m_6402_`, `m_5707_`, `m_6810_` in the released jar; the class has none of them). The drop is made in `onRemove`, because a player's break removes the block before any loot is built. The remembered positions are a `SavedData` per dimension (`data/bsp_mod_fixes_placed_pads.dat`). The mixin is gated to AllTheModium 2.5.8 exactly (`AtmGate`, asked by the mixin plugin); AllTheModium is on the compile path only because the mixin tooling must find the target class.
+
+Headless: 1 new GameTest (114 in all), `a_placed_teleport_pad_gives_itself_back`. Runs: `./gradlew runGameTestServer -PwithAtm` **114/114** (F-78 applied to the real class) and **114/114** with `-PskipFixes=AllthemodiumTeleportPadMixin` (as shipped: nothing drops, nothing is remembered); without the flag **114/114** plain and with the twenty-nine server-side mixins skipped (72 entries in the report; F-78 "skipped: AllTheModium is not loaded" in the plain run, "switched off" in the skipped one). A check build under a temporary version name (deleted again): clean.
+
+A mistake made and put right during the build: the first `-PwithAtm` runs used the shared `run/world`; AllTheModium's dimensions went into its `level.dat`, and the next runs without the mod ended with exit code 0 and **no test run** (no "All N required tests passed" line). `-PwithAtm` now has `run/world_atm`, and the shared world was made afresh.
+
+Untested, said plainly: everything in game; a real teleport making its destination pad (the test sets a pad the way the teleport's code does, it does not travel between dimensions); a real piston and a real explosion (the test removes the block with the flags they use); the pad's own `canHarvestBlock` rule, which the fix does not depend on; other mods that move or copy blocks (a moved pad is simply unknown and drops nothing).
+
+Known and left: pads already standing are not remembered; a pad pushed by a piston is forgotten; a pad placed by a machine acting as a player counts as placed; a pad placed by a machine with no player behind it (Create's Schematicannon and deployers, AssemblyLine's block placer) is used up and not remembered, so it gives nothing back.
+
+In game, the owner's checks (none run yet):
+- [ ] Place a teleport pad and break it: one pad drops.
+- [ ] Use a pad, then break the pad that appeared at the other end: nothing drops. Break the first pad: one pad drops.
+- [ ] Break a placed pad in creative: nothing drops.
+- [ ] A pad that stood before this version: nothing drops (as before).
+
+## 2026-12-07: audit of F-78 before its commit
+
+One independent pass over the uncommitted tree, a check build, the four GameTest logs and the mapped and released AllTheModium jars. **No must-fix**: no way was found, in normal play, to get more pad items than were used up (a pad drops only after its position leaves the remembered set, and a position enters it only through `setPlacedBy` with a player; none of the pack's cached mods calls that with a player without taking an item). Found sound: the released pad class has none of the three added methods; `onRemove` runs once for each server-side change, whatever the flags; a cancelled placement removes the entry again and drops nothing; a creative break forgets first; pistons leave no stale entry; the gate with the mod absent, at 2.5.8 and at another version; the saved data.
+
+**Should-fix, taken**: the test's creative, piston and switch legs now assert that the pad was really placed first; wording the bytecode contradicts (the pad is registered with `noLootTable()`; the jar has 92 block loot tables; a teleport sets a pad only where it finds none; `setPlacedBy` is also called by machines); machines that place with no player are listed under "Known and left".
+
+**Noted, not changed**: (1) Mekanism's Cardboard Box around a remembered pad drops the pad item and keeps the pad block inside the box, which comes out unremembered: one item and one working pad block; the number of pad items never grows, and free pad blocks exist as shipped; left as it is on the owner's word (D230). (2) A remembered position can outlive its pad when something writes blocks without Minecraft's block-change path (AE2's Spatial IO); a pad a teleport later sets at those coordinates is then credited once. (3) A crash between the chunk's save and the saved data's goes either way, a lost pad or one free pad, as with any item. (4) With the game rule `doTileDrops` off nothing drops and the pad is forgotten.
+
+After the fixes: `./gradlew runGameTestServer` **114/114** in the four configurations.

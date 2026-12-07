@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format is b
 
 Nothing yet.
 
+## [0.26.0] - 2026-12-07
+
+### Added
+- F-78 (AllTheModium 2.5.8, server side; optional, skipped with one log line beside any other build or without the mod): a teleport pad that a player placed gives itself back. AllTheModium registers its teleport pad with `noLootTable()`, on purpose: a teleport that finds no pad at its destination sets a new one there (`TeleportPad.teleport`, with `setBlockAndUpdate`), so pads that dropped could be multiplied by travelling. `mixin/AllthemodiumTeleportPadMixin` gives the pad block three block methods it lacks: `setPlacedBy` (called when a block is placed from an item; counted when a player did it) remembers the position in a per-dimension saved file (`fix/allthemodium/PlacedPads`); `onRemove` forgets a remembered position and drops one pad there, however the pad went, unless a piston is carrying it; `playerWillDestroy` forgets it first for a creative player. A pad a teleport made is never remembered and drops nothing, as shipped. Pads placed before this version are not known and drop nothing; a pad pushed by a piston is forgotten; a pad placed by a machine with no player behind it (Create's Schematicannon and deployers, a block placer) is not remembered. `[allthemodium] teleportPadGivesItselfBack` (default true).
+- Dev only: `TeleportPadGameTests` (one test, 114 in all) and the run flag `-PwithAtm`, which loads AllTheModium, AllTheOres and GeckoLib (the pack's files) into a world of its own (`run/world_atm`: AllTheModium adds datapack dimensions, and a world that has them cannot load without the mod): a real pad placed by a mock player and broken by hand, removed without a player, broken in creative, moved as a piston moves it, with the switch off, and a pad set as a teleport sets one. With the mixin switched off the same steps show nothing dropping, as shipped.
+
 ## [0.25.0] - 2026-12-04
 
 ### Added

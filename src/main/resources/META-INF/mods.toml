@@ -144,3 +144,13 @@ description='''${mod_description}'''
     versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"
+
+# AllTheModium is optional, on both sides: the teleport pad fix (F-78) applies only when AllTheModium ${atm_version} is loaded
+# (checked by the mixin config plugin, which logs one WARN line and skips it for any other build). Open range for the same
+# reason as EMI's.
+[[dependencies.${mod_id}]]
+    modId="allthemodium"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"

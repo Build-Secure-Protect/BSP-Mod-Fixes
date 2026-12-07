@@ -90,7 +90,8 @@
     "PowersuitsCoolingSystemMixin",
     "NuminaCoolingKeyMixin",
     "NuminaFovFixMixin",
-    "PowersuitsBinocularsFovMixin"
+    "PowersuitsBinocularsFovMixin",
+    "AllthemodiumTeleportPadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

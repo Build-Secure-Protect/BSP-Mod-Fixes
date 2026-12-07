@@ -25,6 +25,8 @@ And it patches MFFS's projector twice more: its field selection, which ran on a 
 
 And it patches **Evolved Mekanism 1.3.0-fix3**'s Curios support, which registered Mekanism's HDPE Reinforced Elytra as a curio beside Elytra Slot, which already gives every elytra a curio capability; Forge refuses the second one, and the first capability lookup on that item (the creative inventory's search, a tooltip) crashed the game. Optional, on both sides, gated to exactly that build with Elytra Slot and Curios present; no switch, since the registration runs before the server config loads.
 
+And it patches **AllTheModium 2.5.8**'s teleport pad, which drops nothing when it is broken: AllTheModium gives the pad no drop at all, on purpose, because a teleport sets a new pad wherever it finds none, so pads that dropped could be multiplied by travelling. A pad that a player placed now gives itself back; a pad a teleport made still drops nothing. Optional, on both sides, gated to exactly that build, with a switch in the server config.
+
 It also patches one method of **Minecraft** itself: a chunk's unload walks its block entity map live, and any mod's hook that changes that map meanwhile (a neighbour lookup, a block change) crashes the server with `ConcurrentModificationException`; the walk now runs over copies, names the block entity at fault once per type, and removes what was added during the unload. A switch in the server config restores vanilla's walk.
 
 What each fix does is in `CHANGELOG.md`; the server settings that go with it are in `docs/CONFIG.md`; the checks are in `docs/TESTING.md`. The server log lists the fixes once loading is complete.
@@ -101,6 +103,7 @@ What each fix does is in `CHANGELOG.md`; the server settings that go with it are
 | F-75 | Powersuits, Numina | The Cooling System cools only as much as the suit's energy pays for (it cooled as fast on an empty battery), and its multiplier is read from the key Powersuits' config file really has. `coolingNeedsPower` under `[powersuits]`. |
 | F-76 | Numina, Powersuits | A block that needs a tool drops for a Power Fist only when a fitting tool module is switched on and the suit has the energy for it (an empty fist dropped ores and obsidian). `harvestNeedsPoweredModule` under `[powersuits]`. |
 | F-77 | Numina, Powersuits | A suit's speed no longer distorts the field of view: Numina's own FOV fix now follows the player's "FOV Effects" setting (below 100 % it zoomed the view in, to half at 0 %), and the Binoculars no longer bring the speed's widening back. Client side. `suitFovStaysNormal` under `[powersuits]`. |
+| F-78 | AllTheModium | A teleport pad that a player placed drops itself when it is broken (AllTheModium gives the pad no drop at all, because a teleport makes a new pad where it finds none); a pad a teleport made still drops nothing, so none is duplicated. Optional: needs AllTheModium 2.5.8. `teleportPadGivesItselfBack` under `[allthemodium]`. |
 
 ## Requirements
 
@@ -117,6 +120,7 @@ What each fix does is in `CHANGELOG.md`; the server settings that go with it are
 - Optional, both sides: Iron Furnaces 4.1.8 for its fix (F-39); it is skipped with any other Iron Furnaces.
 - Optional, both sides: Voltaic 1.20.1-1.2.2 together with Mekanism and Curios for the curio shielding fix (F-40); it is skipped with any other Voltaic or when either of the two is missing.
 - Optional, both sides: Evolved Mekanism 1.3.0-fix3 together with Elytra Slot and Curios for the elytra registration fix (F-42); it is skipped with any other Evolved Mekanism or when either of the two is missing (without Elytra Slot there is nothing to fix).
+- Optional, both sides: AllTheModium 2.5.8 for the teleport pad fix (F-78); it is skipped with any other AllTheModium.
 
 ## Build
 

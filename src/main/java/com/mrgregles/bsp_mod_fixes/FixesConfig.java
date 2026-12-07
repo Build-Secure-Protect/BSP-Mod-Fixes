@@ -62,6 +62,7 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue PS_COOLING_NEEDS_POWER;
     public static final ForgeConfigSpec.BooleanValue PS_HARVEST_NEEDS_POWERED_MODULE;
     public static final ForgeConfigSpec.BooleanValue PS_SUIT_FOV_STAYS_NORMAL;
+    public static final ForgeConfigSpec.BooleanValue ATM_PAD_GIVES_ITSELF_BACK;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -454,6 +455,15 @@ public final class FixesConfig {
                 "FOV Effects 100 % without Binoculars nothing changes. false leaves both as shipped. Read on the client (Forge",
                 "sends this file to each client at login).")
                 .define("suitFovStaysNormal", true);
+        b.pop();
+        b.push("allthemodium");
+        ATM_PAD_GIVES_ITSELF_BACK = b.comment(
+                "AllTheModium's teleport pad drops nothing when broken, on purpose: a teleport sets a new pad at the other end",
+                "when it finds none, so pads that dropped could be multiplied. true: a pad that a player placed drops itself when it is broken",
+                "or otherwise removed (not in creative mode, not when a piston pushes it); a pad that a teleport made still",
+                "drops nothing. Pads placed before this was installed are not known and drop nothing. false leaves every pad",
+                "without a drop. Needs AllTheModium 2.5.8.")
+                .define("teleportPadGivesItselfBack", true);
         b.pop();
         SPEC = b.build();
     }
