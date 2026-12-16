@@ -62,6 +62,7 @@ public final class FixesConfig {
     public static final ForgeConfigSpec.BooleanValue PS_COOLING_NEEDS_POWER;
     public static final ForgeConfigSpec.BooleanValue PS_HARVEST_NEEDS_POWERED_MODULE;
     public static final ForgeConfigSpec.BooleanValue PS_SUIT_FOV_STAYS_NORMAL;
+    public static final ForgeConfigSpec.BooleanValue PS_ENCHANTMENT_CHARGED_PER_BLOCK;
     public static final ForgeConfigSpec.BooleanValue ATM_PAD_GIVES_ITSELF_BACK;
 
     static {
@@ -359,8 +360,8 @@ public final class FixesConfig {
                 "are on and take it off only in a tick in which they are installed and switched off: with an empty battery the",
                 "enchantment stayed, and after the module was salvaged it stayed for good, free. true takes the enchantment off",
                 "when the suit has not the energy for the module's price, when the module is switched off, and off a held fist",
-                "that carries a module's enchantment but no longer the module. The price per tick stays as Powersuits' config",
-                "has it. false leaves Powersuits' behaviour as it is. The checks run while a player holds the fist: one put away",
+                "that carries a module's enchantment but no longer the module. How the price is charged is enchantmentChargedPerBlock's",
+                "matter. false leaves Powersuits' behaviour as it is. The checks run while a player holds the fist: one put away",
                 "keeps what it carries until it is next held. A fist that kept an enchantment from a module salvaged before",
                 "this fix keeps it.")
                 .define("enchantmentNeedsModuleAndEnergy", true);
@@ -455,6 +456,17 @@ public final class FixesConfig {
                 "FOV Effects 100 % without Binoculars nothing changes. false leaves both as shipped. Read on the client (Forge",
                 "sends this file to each client at login).")
                 .define("suitFovStaysNormal", true);
+        PS_ENCHANTMENT_CHARGED_PER_BLOCK = b.comment(
+                "Powersuits' Fortune, Silk Touch and Aqua Affinity modules charge their price every tick the Power Fist is held",
+                "with the module switched on, mining or not: Silk Touch at 2,500 FE is 50,000 FE a second in the hand. true",
+                "charges nothing per tick and the module's price once for each block whose drops are worked out with the fist: the",
+                "block the player breaks and each extra block of the Vein Miner, the Selective Miner and the Tunnel Bore. The",
+                "price is the one in powersuits-server.toml (base_silkTouchEnCon, Fortune's by its level, Aqua Affinity's",
+                "base_energyCon), now per block. Aqua Affinity is charged only for a block broken with the eyes under water.",
+                "When the suit has not the price, that block drops without the enchantment; so does a block broken just after",
+                "the module was switched off. Another mod that asks for a block's drops with the player and the fist is charged",
+                "the same. A creative player pays nothing. false charges every tick, as Powersuits has it.")
+                .define("enchantmentChargedPerBlock", true);
         b.pop();
         b.push("allthemodium");
         ATM_PAD_GIVES_ITSELF_BACK = b.comment(

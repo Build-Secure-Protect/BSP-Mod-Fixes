@@ -53,6 +53,7 @@ import com.mrgregles.bsp_mod_fixes.fix.powersuits.DebugModuleSilence;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.FistOwnMode;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.InvisibilityPower;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ModuleOwnDefault;
+import com.mrgregles.bsp_mod_fixes.fix.powersuits.EnchantmentCharge;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.EnchantmentKeeper;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.InstallRecipeRoom;
 import com.mrgregles.bsp_mod_fixes.fix.powersuits.ModeChangeGuard;
@@ -164,6 +165,8 @@ public final class Fixes {
             Map.entry("NuminaModeChangeMixin", new Fix(ModeChangeGuard.ID, ModeChangeGuard.WHAT, ModeChangeGuard.TARGET)),
             Map.entry("NuminaChargingBaseMixin", new Fix(ChargingBaseDrops.ID, ChargingBaseDrops.WHAT, ChargingBaseDrops.TARGET)),
             Map.entry("NuminaEnchantmentModuleMixin", new Fix(EnchantmentKeeper.ID, EnchantmentKeeper.WHAT, EnchantmentKeeper.TARGET)),
+            Map.entry(EnchantmentCharge.DRAIN_MIXIN, new Fix(EnchantmentCharge.ID, EnchantmentCharge.WHAT, EnchantmentCharge.TARGET)),
+            Map.entry(EnchantmentCharge.CHARGE_MIXIN, new Fix(EnchantmentCharge.ID, EnchantmentCharge.WHAT, EnchantmentCharge.TARGET)),
             Map.entry("NuminaFistModeMixin", new Fix(FistOwnMode.ID, FistOwnMode.WHAT, FistOwnMode.TARGET)),
             Map.entry("NuminaModuleDefaultMixin", new Fix(ModuleOwnDefault.ID, ModuleOwnDefault.WHAT, ModuleOwnDefault.TARGET)),
             Map.entry("PowersuitsInvisibilityMixin", new Fix(InvisibilityPower.ID, InvisibilityPower.WHAT, InvisibilityPower.TARGET)),

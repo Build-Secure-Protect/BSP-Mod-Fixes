@@ -104,6 +104,7 @@ What each fix does is in `CHANGELOG.md`; the server settings that go with it are
 | F-76 | Numina, Powersuits | A block that needs a tool drops for a Power Fist only when a fitting tool module is switched on and the suit has the energy for it (an empty fist dropped ores and obsidian). `harvestNeedsPoweredModule` under `[powersuits]`. |
 | F-77 | Numina, Powersuits | A suit's speed no longer distorts the field of view: Numina's own FOV fix now follows the player's "FOV Effects" setting (below 100 % it zoomed the view in, to half at 0 %), and the Binoculars no longer bring the speed's widening back. Client side. `suitFovStaysNormal` under `[powersuits]`. |
 | F-78 | AllTheModium | A teleport pad that a player placed drops itself when it is broken (AllTheModium gives the pad no drop at all, because a teleport makes a new pad where it finds none); a pad a teleport made still drops nothing, so none is duplicated. Optional: needs AllTheModium 2.5.8. `teleportPadGivesItselfBack` under `[allthemodium]`. |
+| F-79 | Numina, Powersuits | A Fortune, Silk Touch or Aqua Affinity module is paid for once per block whose drops are made with the fist, the extra blocks of the Vein Miner, Selective Miner and Tunnel Bore included, and no longer every tick the fist is held (Silk Touch at 2,500 FE cost 50,000 FE a second in the hand, mining or not). The price is the one in `powersuits-server.toml`, now per block. `enchantmentChargedPerBlock` under `[powersuits]`. |
 
 ## Requirements
 

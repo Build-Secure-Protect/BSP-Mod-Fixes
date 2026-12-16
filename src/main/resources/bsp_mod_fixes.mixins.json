@@ -91,7 +91,9 @@
     "NuminaCoolingKeyMixin",
     "NuminaFovFixMixin",
     "PowersuitsBinocularsFovMixin",
-    "AllthemodiumTeleportPadMixin"
+    "AllthemodiumTeleportPadMixin",
+    "NuminaEnchantmentDrainMixin",
+    "BlockEnchantmentChargeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

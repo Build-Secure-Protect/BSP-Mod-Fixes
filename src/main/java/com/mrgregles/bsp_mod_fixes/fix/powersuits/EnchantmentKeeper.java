@@ -41,8 +41,10 @@ import java.util.concurrent.atomic.LongAdder;
  * its own flags say so, and they are lost when the module was on for a single tick. Only marked enchantments are touched, so
  * an enchantment of another kind put on a fist by other means is left alone, and so is one a module left on a fist before
  * this fix; the same enchantment a module has marked is the module's, whoever else added it. The checks run in a module's
- * tick and for an item a player holds: a fist put away keeps what it carries until it is next held. The price per tick is
- * Powersuits' and unchanged (D207). Switch {@code [powersuits] enchantmentNeedsModuleAndEnergy}.
+ * tick and for an item a player holds: a fist put away keeps what it carries until it is next held. How the price is
+ * charged is {@link EnchantmentCharge}'s matter (F-79; D207 had kept it per tick); it reads the mark too, so the mark is
+ * written while either rule is on. Switch
+ * {@code [powersuits] enchantmentNeedsModuleAndEnergy}.
  */
 public final class EnchantmentKeeper {
     public static final String ID = "F-60";
@@ -70,12 +72,19 @@ public final class EnchantmentKeeper {
 
     /** Head of the module's active tick: true when the tick is ended here, the enchantment removed for want of energy. */
     public static boolean activeTick(IEnchantmentModule module, Player player, ItemStack fist) {
-        if (player.level().isClientSide || !enabled()) {
+        if (player.level().isClientSide) {
+            return false;
+        }
+        boolean keeps = enabled();
+        if (!keeps && !EnchantmentCharge.enabled()) {
             return false;
         }
         Enchantment enchantment = module.getEnchantment();
         if (powered(ElectricItemUtils.getPlayerEnergy(player), module.getEnergyUsage())) {
-            mark(fist, enchantment, true);
+            mark(fist, enchantment, true); // F-79 reads the mark too: what a module put on the fist is the module's to be paid for
+            return false;
+        }
+        if (!keeps) {
             return false;
         }
         if (remove(fist, enchantment)) {
@@ -107,6 +116,23 @@ public final class EnchantmentKeeper {
         ResourceLocation id = ForgeRegistries.ENCHANTMENTS.getKey(enchantment);
         CompoundTag tag = fist.getTag();
         return id != null && tag != null && tag.contains(MARK, Tag.TAG_LIST) && tag.getList(MARK, Tag.TAG_STRING).contains(StringTag.valueOf(id.toString()));
+    }
+
+    /** The enchantments the fist's mark lists. */
+    static Set<Enchantment> markedEnchantments(ItemStack fist) {
+        Set<Enchantment> out = new HashSet<>();
+        CompoundTag tag = fist.getTag();
+        if (tag != null && tag.contains(MARK, Tag.TAG_LIST)) {
+            ListTag marked = tag.getList(MARK, Tag.TAG_STRING);
+            for (int i = 0; i < marked.size(); i++) {
+                ResourceLocation id = ResourceLocation.tryParse(marked.getString(i));
+                Enchantment enchantment = id == null ? null : ForgeRegistries.ENCHANTMENTS.getValue(id);
+                if (enchantment != null) {
+                    out.add(enchantment);
+                }
+            }
+        }
+        return out;
     }
 
     /** The player tick's end, server side: the held items are checked. */

@@ -1,3 +1,20 @@
+# BSP-Mod Fixes 0.27.0
+
+Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities, and AllTheModium 2.5.8 (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
+
+## Changed
+
+**Silk Touch, Fortune and Aqua Affinity no longer drain the suit while you hold the fist.** These three modules charged their price twenty times a second for as long as the Power Fist was in your hand with the module switched on, mining or not. Silk Touch at 2,500 FE cost 50,000 FE a second. They now cost nothing while held and charge their price once for each block you break with the fist.
+
+- The extra blocks of the Vein Miner, the Selective Miner and the Tunnel Bore are charged per block too.
+- The price is the one already in `powersuits-server.toml` (`base_silkTouchEnCon`, Fortune's by its level), now per block; lower it there if you like.
+- Aqua Affinity is charged only for a block broken with your head under water.
+- If the suit cannot pay, the block still breaks but drops as it would without the module.
+- Right-click crop harvesting (Quark) with a Fortune fist is charged per crop.
+- Creative players pay nothing.
+
+`enchantmentChargedPerBlock` under `[powersuits]` in `bsp_mod_fixes-server.toml`; `false` brings the per-tick charge back.
+
 # BSP-Mod Fixes 0.26.0
 
 Minecraft 1.20.1, Forge 47.3.10 or newer, Java 17. Needed on the client and the server. Requires Numina 2.3.13 and Modular Powersuits 2.3.13 exactly. Optional, each skipped with one log line beside any other build: AdvancedAE 1.3.6-1.20.1, Gobber 2 2.8.9, Compact Machines 6.0.3, MFFS (Modular Force Field System) 5.1.29, Deep Resonance 1.20-5.0.6, Iron Furnaces 4.1.8, Voltaic 1.20.1-1.2.2 with Mekanism and Curios, Evolved Mekanism 1.3.0-fix3 with Elytra Slot and Curios, Integrated Dynamics 1.31.5 with Cyclops Core and Common Capabilities, and AllTheModium 2.5.8 (client and server). Optional, client only: EMI 1.1.24+1.20.1+forge with JEI 15.75.0.243 or 15.74.0.234 for the EMI fixes; any JEI 15.74 build for the JEI fix (JEI 15.75 has that fix itself).
