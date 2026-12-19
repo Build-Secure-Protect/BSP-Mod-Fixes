@@ -1241,3 +1241,20 @@ One independent pass over the uncommitted tree against the mapped and released N
 **Noted, not changed**: the items under "Known and left" above; in a dev run with one half skipped the startup report lists F-79 as applied although the rule is off.
 
 After the fixes: **115/115** in the five configurations.
+
+## 2026-12-19: the pack's JEI 15.75.0.244 checked against every fix
+
+The owner updated JEI in the pack instance (15.75.0.243 → 15.75.0.244, CurseForge file 9882487) and asked whether any fix breaks.
+
+Read, the two released jars side by side (`unzip -lv`, sizes and checksums of all 3,771 entries): three entries differ, `META-INF/MANIFEST.MF`, `META-INF/mods.toml` and `mezz/jei/common/gui/IngredientGridTooltipComponent.class`. No source of this mod names that class. `javap -p` over all 209 `mezz.jei.api` classes gives the same 1,564 lines for both builds. `mezz.jei.forge.startup.StartEventObserver` and `PermanentEventSubscriptions` have the same members; the observer still has `observedTagSync` and `onTagsUpdatedEvent`, so it waits for the login's tag sync itself.
+
+So: F-19 (`JeiStartObserverMixin`) is skipped as superseded, as on 15.75.0.243 (`JeiGate.SUPERSEDED_SERIES`); the EMI fixes (F-11 onward, F-37, F-41) are gated on EMI's version, 1.1.24, which did not change, and use JEI's API only. No other fix names JEI.
+
+Changed here: `jei_curse` to the new file, so the EMI fixes are compiled against 15.75.0.244; README; one more assertion in `JeiGameTests` (the verdict for 15.75.0.244).
+
+Headless: `./gradlew runGameTestServer` **115/115** plain and **115/115** with `-PwithPacketMods` (EMI loaded), compiled against the new file.
+
+Untested, said plainly: a client with JEI 15.75.0.244, EMI and this mod together (`-PwithEmi` still does not start a run, see 2026-12-01); nothing in game.
+
+In game, the owner's check (not run yet):
+- [ ] Client log at startup with JEI 15.75.0.244: "JEI 15.75.0.244 waits for the login's tag sync itself; the JEI fix is skipped as superseded", and the EMI fixes in the report as applied. A Tinkers' Construct recipe in EMI still renders.

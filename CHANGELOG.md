@@ -4,7 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+- Dev only: the JEI API the EMI fixes are compiled against is the pack's new build, 15.75.0.244 (`jei_curse=jei-238222:9882487`; was 15.75.0.243). Nothing in the jar changes behaviour: between the two released JEI jars only `mezz/jei/common/gui/IngredientGridTooltipComponent.class` and the version metadata differ, all 209 `mezz.jei.api` classes have the same members, and JEI's start observer is unchanged, so F-19 stays skipped as superseded on it and the EMI fixes apply as before. README names 15.75.0.244; `JeiGameTests` checks that version's verdict too.
 
 ## [0.27.0] - 2026-12-16
 

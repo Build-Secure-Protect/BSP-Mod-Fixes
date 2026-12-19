@@ -28,7 +28,7 @@ public final class JeiGate {
     /** The JEI series the mixin targets: every build whose version starts with one of these ({@code jei-238222:9394360} is 15.74.0.234). */
     public static final List<String> SERIES = List.of("15.74.");
     /**
-     * The series that wait for the login's tag sync themselves: 15.75 (D180; {@code 9827054} is 15.75.0.243) gave its
+     * The series that wait for the login's tag sync themselves: 15.75 (D180; {@code 9827054} is 15.75.0.243, {@code 9882487} is 15.75.0.244) gave its
      * {@code StartEventObserver} a {@code TagsUpdatedEvent} listener at LOWEST priority and a second flag {@code startIfReady}
      * waits on, the very thing F-19 did. On such a build the fix is superseded and skipped, logged at INFO.
      */

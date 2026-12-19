@@ -60,6 +60,7 @@ public class JeiGameTests {
         h.assertTrue(JeiGate.verdict(Optional.of("15.74.1.300")) == JeiGate.Verdict.APPLY, "a later 15.74 build applies");
         h.assertTrue(JeiGate.verdict(Optional.of("15.20.0.106")) == JeiGate.Verdict.OTHER_VERSION, "an older series is another version");
         h.assertTrue(JeiGate.verdict(Optional.of("15.75.0.243")) == JeiGate.Verdict.SUPERSEDED, "the pack's 15.75 build waits for the tag sync itself: superseded, skipped at INFO (D180)");
+        h.assertTrue(JeiGate.verdict(Optional.of("15.75.0.244")) == JeiGate.Verdict.SUPERSEDED, "and so does the build the pack moved to on 2026-12-19");
         h.assertTrue(JeiGate.verdict(Optional.of("15.75.0.243"), false) == JeiGate.Verdict.SUPERSEDED, "superseded before the method check: a changed observer there is JEI's own business");
         h.assertTrue(JeiGate.verdict(Optional.of("15.76.0.1")) == JeiGate.Verdict.OTHER_VERSION, "a newer series is another version");
         h.assertTrue(JeiGate.inSeries("15.74.1.9") && !JeiGate.inSeries("15.75.0.243") && !JeiGate.inSeries("15.73.9.9") && !JeiGate.inSeries("16.74.0.1"), "the series rule");
